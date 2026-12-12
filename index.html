@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>SolarMonitor Pro - Growatt 3kWp</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090d16;
+            color: #f8fafc;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        @keyframes pulse-flow {
+            0%, 100% { opacity: 0.3; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+        .flow-dot {
+            animation: pulse-flow 1.8s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-white">
+
+    <!-- Cabeçalho -->
+    <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
+                    <i class="ph-fill ph-sun text-white text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight text-white flex items-center gap-2">
+                        Usina Growatt <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">3 kWp</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400" id="lastUpdateClock">Nova Hartz, RS • Aguardando dados...</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                <div id="statusBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                    <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="statusText">Conectar</span>
+                </div>
+                
+                <button onclick="toggleConfigModal()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition flex items-center gap-2 text-sm font-medium border border-slate-700">
+                    <i class="ph ph-database text-lg text-emerald-400"></i>
+                    <span class="hidden md:inline">Supabase</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-grow">
+
+        <!-- Cards de Métricas Reais Growatt -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            
+            <!-- Card 1: Potência Atual -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg relative overflow-hidden">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-sm font-medium text-slate-400">Potência Atual</p>
+                        <div class="mt-2 flex items-baseline gap-2">
+                            <span id="currentPowerWatts" class="text-3xl font-bold text-white">0</span>
+                            <span class="text-sm font-semibold text-amber-400">W</span>
+                            <span id="currentPowerKw" class="text-xs text-slate-400 ml-1">(0.00 kW)</span>
+                        </div>
+                    </div>
+                    <div class="p-2.5 bg-amber-500/10 rounded-xl text-amber-400">
+                        <i class="ph-fill ph-lightning text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center justify-between text-xs text-slate-400">
+                    <span id="capacityLabel">Capacidade: 3.00 kWp</span>
+                    <span id="efficiencyPct" class="text-emerald-400 font-medium">0% da carga</span>
+                </div>
+                <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+                    <div id="powerBar" class="bg-gradient-to-r from-amber-500 to-yellow-300 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Card 2: Geração Diária -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-sm font-medium text-slate-400">Geração Diária</p>
+                        <div class="mt-2 flex items-baseline gap-2">
+                            <span id="dailyEnergy" class="text-3xl font-bold text-white">0.0</span>
+                            <span class="text-sm font-semibold text-sky-400">kWh</span>
+                        </div>
+                    </div>
+                    <div class="p-2.5 bg-sky-500/10 rounded-xl text-sky-400">
+                        <i class="ph-fill ph-sun-horizon text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center justify-between text-xs text-slate-400">
+                    <span>Economia Hoje:</span>
+                    <span id="dailySavings" class="text-emerald-400 font-semibold">R$ 0,00</span>
+                </div>
+            </div>
+
+            <!-- Card 3: Receita Mensal e Total -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-sm font-medium text-slate-400">Geração Mensal</p>
+                        <div class="mt-2 flex items-baseline gap-2">
+                            <span id="monthlyEnergy" class="text-3xl font-bold text-white">0.0</span>
+                            <span class="text-sm font-semibold text-emerald-400">kWh</span>
+                        </div>
+                    </div>
+                    <div class="p-2.5 bg-emerald-500/10 rounded-xl text-emerald-400">
+                        <i class="ph-fill ph-calendar-check text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center justify-between text-xs text-slate-400">
+                    <span>Total Acumulado:</span>
+                    <span id="totalEnergy" class="text-slate-200 font-semibold">0.0 kWh</span>
+                </div>
+            </div>
+
+            <!-- Card 4: Status do Inversor -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-sm font-medium text-slate-400">Rede & Inversor</p>
+                        <div class="mt-2 flex items-baseline gap-2">
+                            <span id="gridVoltage" class="text-3xl font-bold text-white">220.0</span>
+                            <span class="text-sm font-semibold text-purple-400">V</span>
+                        </div>
+                    </div>
+                    <div class="p-2.5 bg-purple-500/10 rounded-xl text-purple-400">
+                        <i class="ph-fill ph-cpu text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center justify-between text-xs text-slate-400">
+                    <span>Temp: <strong id="inverterTemp" class="text-slate-200">--°C</strong></span>
+                    <span id="inverterStatus" class="text-slate-400 flex items-center gap-1"><i class="ph-fill ph-circle"></i> Aguardando</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Gráfico em Tempo Real e Fluxo da Planta -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Gráfico Principal -->
+            <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-base font-semibold text-white">Curva de Potência Growatt (W)</h2>
+                        <p class="text-xs text-slate-400">Leituras reais sincronizadas via Vercel + Supabase</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-lg text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                        Ao Vivo
+                    </span>
+                </div>
+                <div class="relative h-64 w-full">
+                    <canvas id="solarChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Fluxo de Energia da Planta -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+                <div>
+                    <h2 class="text-base font-semibold text-white">Fluxo da Planta</h2>
+                    <p class="text-xs text-slate-400">Painéis → Inversor Growatt → Rede</p>
+                </div>
+
+                <div class="my-6 flex flex-col items-center justify-center space-y-5">
+                    <!-- Painéis -->
+                    <div class="w-full flex items-center justify-between bg-slate-800/60 p-3.5 rounded-xl border border-slate-700/60">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                                <i class="ph-fill ph-solar-panel text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400">Arranjo Fotovoltaico</p>
+                                <p id="flowSolar" class="text-sm font-bold text-amber-400">0 W</p>
+                            </div>
+                        </div>
+                        <span class="text-xs text-slate-400">3.0 kWp</span>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 text-emerald-400 text-xs font-medium">
+                        <i class="ph-bold ph-arrow-down flow-dot"></i>
+                        <span>Injetando</span>
+                        <i class="ph-bold ph-arrow-down flow-dot"></i>
+                    </div>
+
+                    <!-- Inversor -->
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/20 border border-sky-400/30">
+                        <i class="ph-fill ph-cpu text-white text-2xl"></i>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 text-sky-400 text-xs font-medium">
+                        <i class="ph-bold ph-arrow-down flow-dot"></i>
+                        <span>Rede Elétrica</span>
+                        <i class="ph-bold ph-arrow-down flow-dot"></i>
+                    </div>
+
+                    <!-- Rede -->
+                    <div class="w-full flex items-center justify-between bg-slate-800/60 p-3.5 rounded-xl border border-slate-700/60">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                                <i class="ph-fill ph-transmission-tower text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400">Concessionária</p>
+                                <p id="flowGrid" class="text-sm font-bold text-emerald-400">0 W</p>
+                            </div>
+                        </div>
+                        <span class="text-xs text-slate-400">On-Grid</span>
+                    </div>
+                </div>
+
+                <div class="text-center text-[11px] text-slate-500 border-t border-slate-800 pt-3">
+                    Instalação: 05/09/2022 • SANDRO DE SOUZA FAGUNDES
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Tabela de Telemetria Recente -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+            <h3 class="text-sm font-semibold text-white mb-3">Histórico de Pacotes Recebidos</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-800 text-xs text-slate-400">
+                            <th class="py-2.5 px-3">Horário</th>
+                            <th class="py-2.5 px-3">Potência (W)</th>
+                            <th class="py-2.5 px-3">Diária (kWh)</th>
+                            <th class="py-2.5 px-3">Tensão AC</th>
+                            <th class="py-2.5 px-3">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="telemetryTableBody" class="text-xs divide-y divide-slate-800/60 text-slate-300">
+                        <tr>
+                            <td colspan="5" class="py-4 text-center text-slate-500">Conecte seu Supabase para carregar os dados reais da Growatt...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal de Configuração do Supabase -->
+    <div id="configModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div class="flex items-center gap-2.5">
+                    <i class="ph-fill ph-database text-2xl text-emerald-400"></i>
+                    <h3 class="text-lg font-bold text-white">Conectar Supabase</h3>
+                </div>
+                <button onclick="toggleConfigModal()" class="text-slate-400 hover:text-white p-1">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <form id="apiForm" onsubmit="saveSupabaseConfig(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Supabase Project URL</label>
+                    <input type="url" id="supabaseUrl" required value="https://zofxaqxadzhkyrczhcab.supabase.co" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Supabase Publishable Key (sb_publishable_...)</label>
+                    <input type="password" id="supabaseKey" required placeholder="sb_publishable_..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+                    <button type="button" onclick="toggleConfigModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">Conectar Agora</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notificação Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-xl text-sm flex items-center gap-2.5 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <i id="toastIcon" class="ph-fill ph-check-circle text-emerald-400 text-lg"></i>
+        <span id="toastMsg">Conectado!</span>
+    </div>
+
+    <script>
+        let supabaseClient = null;
+        let realtimeChannel = null;
+
+        let appState = {
+            supabaseUrl: localStorage.getItem('growatt_sb_url') || 'https://zofxaqxadzhkyrczhcab.supabase.co',
+            supabaseKey: localStorage.getItem('growatt_sb_key') || '',
+            tableName: 'leituras_solares',
+            tariff: 0.92,
+            maxCapacityKw: 3.0
+        };
+
+        let realtimeLabels = [];
+        let realtimeData = [];
+
+        const ctx = document.getElementById('solarChart').getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 260);
+        gradient.addColorStop(0, 'rgba(245, 158, 11, 0.35)');
+        gradient.addColorStop(1, 'rgba(245, 158, 11, 0.0)');
+
+        const solarChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: realtimeLabels,
+                datasets: [{
+                    label: 'Potência (W)',
+                    data: realtimeData,
+                    borderColor: '#f59e0b',
+                    backgroundColor: gradient,
+                    borderWidth: 2.5,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#fbbf24',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(51, 65, 85, 0.3)' },
+                        ticks: { color: '#64748b', maxTicksLimit: 7, font: { size: 11 } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        suggestedMax: 3000,
+                        grid: { color: 'rgba(51, 65, 85, 0.3)' },
+                        ticks: { 
+                            color: '#64748b', 
+                            font: { size: 11 },
+                            callback: (val) => val + ' W'
+                        }
+                    }
+                },
+                animation: { duration: 300 }
+            }
+        });
+
+        async function connectToSupabase() {
+            if (!appState.supabaseUrl || !appState.supabaseKey) {
+                toggleConfigModal();
+                return;
+            }
+
+            try {
+                supabaseClient = window.supabase.createClient(appState.supabaseUrl, appState.supabaseKey);
+
+                const { data, error } = await supabaseClient
+                    .from(appState.tableName)
+                    .select('*')
+                    .order('created_at', { ascending: false })
+                    .limit(20);
+
+                if (error) throw error;
+
+                setConnectionStatus('connected', 'Ao Vivo');
+
+                if (data && data.length > 0) {
+                    const ordered = [...data].reverse();
+                    realtimeLabels.length = 0;
+                    realtimeData.length = 0;
+
+                    ordered.forEach(row => {
+                        const timeStr = new Date(row.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                        realtimeLabels.push(timeStr);
+                        realtimeData.push(Math.round(parseFloat(row.power_kw || 0) * 1000));
+                    });
+
+                    solarChart.update();
+                    processNewReading(data[0], false);
+                } else {
+                    showToast("Conectado! Aguardando leitura da Vercel...");
+                }
+
+                if (realtimeChannel) supabaseClient.removeChannel(realtimeChannel);
+
+                realtimeChannel = supabaseClient
+                    .channel('growatt-live')
+                    .on(
+                        'postgres_changes',
+                        { event: 'INSERT', schema: 'public', table: appState.tableName },
+                        (payload) => processNewReading(payload.new, true)
+                    )
+                    .subscribe();
+
+            } catch (err) {
+                console.error(err);
+                setConnectionStatus('error', 'Erro');
+                showToast("Erro: " + err.message, true);
+            }
+        }
+
+        function processNewReading(row, isRealtimeEvent) {
+            const timeStr = new Date(row.created_at || Date.now()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('lastUpdateClock').textContent = `Nova Hartz, RS • Atualizado às ${timeStr}`;
+
+            const powerKw = parseFloat(row.power_kw || 0);
+            const powerWatts = Math.round(powerKw * 1000);
+            const dailyKwh = parseFloat(row.daily_kwh || 0);
+            const monthlyKwh = parseFloat(row.monthly_kwh || 0);
+            const totalKwh = parseFloat(row.total_kwh || 0);
+            const voltage = parseFloat(row.voltage || 220);
+            const temp = parseFloat(row.temp || 0);
+
+            document.getElementById('currentPowerWatts').textContent = powerWatts;
+            document.getElementById('currentPowerKw').textContent = `(${powerKw.toFixed(2)} kW)`;
+            
+            const pct = Math.round((powerKw / appState.maxCapacityKw) * 100);
+            document.getElementById('efficiencyPct').textContent = `${pct}% da carga`;
+            document.getElementById('powerBar').style.width = `${Math.min(100, pct)}%`;
+
+            document.getElementById('dailyEnergy').textContent = dailyKwh.toFixed(1);
+            const savings = dailyKwh * appState.tariff;
+            document.getElementById('dailySavings').textContent = `R$ ${savings.toFixed(2).replace('.', ',')}`;
+
+            document.getElementById('monthlyEnergy').textContent = monthlyKwh.toFixed(1);
+            document.getElementById('totalEnergy').textContent = `${totalKwh.toLocaleString('pt-BR', { minimumFractionDigits: 1 })} kWh`;
+
+            document.getElementById('gridVoltage').textContent = voltage.toFixed(1);
+            document.getElementById('inverterTemp').textContent = temp > 0 ? `${temp.toFixed(1)}°C` : 'Normal';
+
+            const statusEl = document.getElementById('inverterStatus');
+            statusEl.innerHTML = `<i class="ph-fill ph-check-circle text-emerald-400"></i> Online`;
+            statusEl.className = "text-emerald-400 flex items-center gap-1";
+
+            document.getElementById('flowSolar').textContent = `${powerWatts} W`;
+            document.getElementById('flowGrid').textContent = `${powerWatts} W`;
+
+            if (isRealtimeEvent) {
+                realtimeLabels.push(timeStr.slice(0, 5));
+                realtimeData.push(powerWatts);
+                if (realtimeLabels.length > 20) {
+                    realtimeLabels.shift();
+                    realtimeData.shift();
+                }
+                solarChart.update('none');
+            }
+
+            const tbody = document.getElementById('telemetryTableBody');
+            if (tbody.children.length === 1 && tbody.children[0].children.length === 1) {
+                tbody.innerHTML = '';
+            }
+            const newRow = document.createElement('tr');
+            newRow.className = "hover:bg-slate-800/40 transition";
+            newRow.innerHTML = `
+                <td class="py-2.5 px-3 text-slate-400">${timeStr}</td>
+                <td class="py-2.5 px-3 font-semibold text-amber-400">${powerWatts} W</td>
+                <td class="py-2.5 px-3">${dailyKwh.toFixed(1)} kWh</td>
+                <td class="py-2.5 px-3">${voltage.toFixed(1)} V</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">ONLINE</span></td>
+            `;
+            tbody.insertBefore(newRow, tbody.firstChild);
+            if (tbody.children.length > 6) {
+                tbody.removeChild(tbody.lastChild);
+            }
+        }
+
+        function setConnectionStatus(state, text) {
+            const badge = document.getElementById('statusBadge');
+            const dot = document.getElementById('statusDot');
+            const label = document.getElementById('statusText');
+            label.textContent = text;
+
+            if (state === 'connected') {
+                badge.className = "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+                dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-ping";
+            } else if (state === 'error') {
+                badge.className = "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20";
+                dot.className = "w-2 h-2 rounded-full bg-rose-400";
+            }
+        }
+
+        function toggleConfigModal() {
+            const modal = document.getElementById('configModal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        function saveSupabaseConfig(e) {
+            e.preventDefault();
+            appState.supabaseUrl = document.getElementById('supabaseUrl').value.trim();
+            appState.supabaseKey = document.getElementById('supabaseKey').value.trim();
+
+            localStorage.setItem('growatt_sb_url', appState.supabaseUrl);
+            localStorage.setItem('growatt_sb_key', appState.supabaseKey);
+
+            toggleConfigModal();
+            connectToSupabase();
+        }
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMsg.textContent = msg;
+            toastIcon.className = isError 
+                ? "ph-fill ph-warning-circle text-rose-400 text-lg" 
+                : "ph-fill ph-check-circle text-emerald-400 text-lg";
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('supabaseUrl').value = appState.supabaseUrl;
+            if (appState.supabaseUrl && appState.supabaseKey) {
+                document.getElementById('supabaseKey').value = appState.supabaseKey;
+                connectToSupabase();
+            } else {
+                toggleConfigModal();
+            }
+        });
+    </script>
+</body>
+</html>
