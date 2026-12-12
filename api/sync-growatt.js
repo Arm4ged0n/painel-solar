@@ -27,17 +27,24 @@ export default async function handler(req, res) {
     const baseUrl = 'https://server.growatt.com';
     const passwordMd5 = growattMd5(password);
 
-    // 1. Login Real na API ShinePhone / Growatt
+    // 1. Login Real na API Web Oficial da Growatt (evita bloqueio 403 do User-Agent mobile)
     const loginParams = new URLSearchParams({
-      userName: username,
-      password: passwordMd5
+      account: username,
+      password: '',
+      validateCode: '',
+      isReadPact: '0',
+      passwordCrc: passwordMd5
     });
 
-    const loginRes = await fetch(`${baseUrl}/newTwoLoginAPI.do`, {
+    const loginRes = await fetch(`${baseUrl}/login`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'User-Agent': 'Dalvik/2.1.0 (Linux; U; Android 12; ShinePhone)'
+        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Accept': 'application/json, text/javascript, */*; q=0.01',
+        'X-Requested-With': 'XMLHttpRequest',
+        'Origin': baseUrl,
+        'Referer': `${baseUrl}/login`
       },
       body: loginParams.toString()
     });
@@ -56,24 +63,47 @@ export default async function handler(req, res) {
       });
     }
 
-    if (!loginData.back || !loginData.back.success) {
+    if (String(loginData.result) !== '1') {
       return res.status(401).json({
-        error: `Login recusado pela Growatt: ${JSON.stringify(loginData.back || loginData).slice(0, 180)}`
+        error: `Login recusado pela Growatt (confira usuário/senha ShinePhone): ${JSON.stringify(loginData).slice(0, 180)}`
       });
     }
 
-    const plants = loginData.back.data;
-    if (!plants || plants.length === 0) {
+    // Busca a lista de plantas (usinas) da conta autenticada
+    const plantListRes = await fetch(`${baseUrl}/index/getPlantListTitle`, {
+      method: 'POST',
+      headers: {
+        'Cookie': cookies,
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'X-Requested-With': 'XMLHttpRequest',
+        'Referer': `${baseUrl}/index`
+      }
+    });
+
+    const plantListRaw = await plantListRes.text();
+    let plants = [];
+    try {
+      plants = JSON.parse(plantListRaw);
+    } catch (e) {
+      return res.status(502).json({
+        error: `Erro ao listar usinas na Growatt: ${plantListRaw.slice(0, 180)}`
+      });
+    }
+
+    if (!Array.isArray(plants) || plants.length === 0) {
       return res.status(404).json({ error: 'Nenhuma usina solar encontrada nesta conta Growatt.' });
     }
-    const plantId = plants[0].plantId;
+    const plantId = plants[0].id;
+    const plantName = plants[0].plantName || 'Usina Growatt';
 
     // 2. Busca os dados em tempo real da Planta
     const plantRes = await fetch(`${baseUrl}/panel/getPlantData?plantId=${plantId}`, {
       method: 'POST',
       headers: {
         'Cookie': cookies,
-        'User-Agent': 'Mozilla/5.0'
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'X-Requested-With': 'XMLHttpRequest',
+        'Referer': `${baseUrl}/index`
       }
     });
     const plantRaw = await plantRes.text();
@@ -93,7 +123,9 @@ export default async function handler(req, res) {
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
         'Cookie': cookies,
-        'User-Agent': 'Mozilla/5.0'
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'X-Requested-With': 'XMLHttpRequest',
+        'Referer': `${baseUrl}/index`
       },
       body: new URLSearchParams({ plantId, currPage: '1' }).toString()
     });
@@ -138,7 +170,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       success: true,
-      plantName: plants[0].plantName,
+      plantName: plantName,
       reading: inserted[0] || readingPayload
     });
 
