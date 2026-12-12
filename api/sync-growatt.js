@@ -8,12 +8,11 @@ function growattMd5(password) {
 
 export default async function handler(req, res) {
   try {
-    const username = process.env.GROWATT_USERNAME;
-    const password = process.env.GROWATT_PASSWORD;
-    const supabaseUrl = process.env.SUPABASE_URL || 'https://zofxaqxadzhkyrczhcab.supabase.co';
-    const supabaseSecret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const username = (process.env.GROWATT_USERNAME || '').trim();
+    const password = (process.env.GROWATT_PASSWORD || '').trim();
+    const supabaseUrl = (process.env.SUPABASE_URL || 'https://zofxaqxadzhkyrczhcab.supabase.co').trim();
+    const supabaseSecret = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 
-    // Verifica exatamente qual variável está faltando na Vercel
     const missing = [];
     if (!username) missing.push('GROWATT_USERNAME');
     if (!password) missing.push('GROWATT_PASSWORD');
@@ -21,7 +20,7 @@ export default async function handler(req, res) {
 
     if (missing.length > 0) {
       return res.status(400).json({
-        error: `Variáveis faltando na Vercel: ${missing.join(', ')}. Confira em Settings > Environment Variables e faça Redeploy.`
+        error: `Variáveis faltando na Vercel: ${missing.join(', ')}.`
       });
     }
 
@@ -47,12 +46,19 @@ export default async function handler(req, res) {
       ? loginRes.headers.getSetCookie().join('; ')
       : (loginRes.headers.get('set-cookie') || '');
 
-    const loginData = await loginRes.json();
+    const loginRaw = await loginRes.text();
+    let loginData;
+    try {
+      loginData = JSON.parse(loginRaw);
+    } catch (e) {
+      return res.status(502).json({
+        error: `Growatt retornou texto não-JSON no login (HTTP ${loginRes.status}): ${loginRaw.slice(0, 180)}`
+      });
+    }
 
     if (!loginData.back || !loginData.back.success) {
       return res.status(401).json({
-        error: 'Login recusado pela Growatt (confira usuário/senha ShinePhone)',
-        details: loginData
+        error: `Login recusado pela Growatt: ${JSON.stringify(loginData.back || loginData).slice(0, 180)}`
       });
     }
 
@@ -70,7 +76,15 @@ export default async function handler(req, res) {
         'User-Agent': 'Mozilla/5.0'
       }
     });
-    const plantJson = await plantRes.json();
+    const plantRaw = await plantRes.text();
+    let plantJson;
+    try {
+      plantJson = JSON.parse(plantRaw);
+    } catch (e) {
+      return res.status(502).json({
+        error: `Growatt retornou texto inválido em getPlantData: ${plantRaw.slice(0, 180)}`
+      });
+    }
     const obj = plantJson.obj || {};
 
     // 3. Busca os dados detalhados do Inversor
@@ -78,11 +92,18 @@ export default async function handler(req, res) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
-        'Cookie': cookies
+        'Cookie': cookies,
+        'User-Agent': 'Mozilla/5.0'
       },
       body: new URLSearchParams({ plantId, currPage: '1' }).toString()
     });
-    const deviceJson = await deviceRes.json();
+    const deviceRaw = await deviceRes.text();
+    let deviceJson = {};
+    try {
+      deviceJson = JSON.parse(deviceRaw);
+    } catch (e) {
+      deviceJson = {};
+    }
     const inverter = deviceJson.obj?.datas?.[0] || {};
 
     const currentPowerWatts = parseFloat(obj.currentPower || inverter.pac || 0);
@@ -101,6 +122,7 @@ export default async function handler(req, res) {
       method: 'POST',
       headers: {
         'apikey': supabaseSecret,
+        'Authorization': `Bearer ${supabaseSecret}`,
         'Content-Type': 'application/json',
         'Prefer': 'return=representation'
       },
