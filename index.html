@@ -65,6 +65,9 @@
     <!-- Conteúdo Principal -->
     <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-grow">
 
+        <!-- Banner de Diagnóstico (só aparece se houver erro) -->
+        <div id="errorBanner" class="hidden bg-rose-950/60 border border-rose-500/40 text-rose-200 px-4 py-3 rounded-xl text-xs"></div>
+
         <!-- Cards de Métricas Reais Growatt -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             
@@ -349,28 +352,29 @@
             }
         });
 
-        // Busca direta via API REST nativa do Supabase (compatível 100% com sb_publishable_...)
         async function fetchFromSupabase() {
             if (!appState.supabaseUrl || !appState.supabaseKey) {
                 toggleConfigModal();
                 return;
             }
 
+            const errBanner = document.getElementById('errorBanner');
+
             try {
                 const endpoint = `${appState.supabaseUrl}/rest/v1/${appState.tableName}?select=*&order=created_at.desc&limit=20`;
                 const response = await fetch(endpoint, {
                     headers: {
                         'apikey': appState.supabaseKey,
-                        'Authorization': `Bearer ${appState.supabaseKey}`,
-                        'Content-Type': 'application/json'
+                        'Accept': 'application/json'
                     }
                 });
 
                 if (!response.ok) {
                     const errText = await response.text();
-                    throw new Error(`HTTP ${response.status}: ${errText}`);
+                    throw new Error(`Status ${response.status}: ${errText}`);
                 }
 
+                errBanner.classList.add('hidden');
                 const data = await response.json();
                 setConnectionStatus('connected', 'Ao Vivo');
 
@@ -388,29 +392,32 @@
                     solarChart.update('none');
                     renderDashboardData(data);
                 } else {
-                    showToast("Conectado! Toque em Sincronizar para puxar da Growatt.");
+                    showToast("Conectado! Toque nas setinhas amarelas para puxar da Growatt.");
                 }
 
             } catch (err) {
                 console.error(err);
                 setConnectionStatus('error', 'Erro');
-                showToast("Erro: " + err.message, true);
+                errBanner.textContent = "Detalhe do erro: " + err.message;
+                errBanner.classList.remove('hidden');
             }
         }
 
-        // Aciona a função da Vercel para ler da Growatt agora e gravar no Supabase
         async function syncNow() {
             const icon = document.getElementById('syncIcon');
+            const errBanner = document.getElementById('errorBanner');
             icon.classList.add('animate-spin');
             try {
                 const res = await fetch('/api/sync-growatt');
                 const json = await res.json();
-                if (!res.ok) throw new Error(json.error || 'Falha na API Growatt');
+                if (!res.ok) throw new Error(json.error || JSON.stringify(json));
                 
+                errBanner.classList.add('hidden');
                 showToast(`Growatt sincronizada: ${Math.round(json.reading.power_kw * 1000)} W`);
                 await fetchFromSupabase();
             } catch (err) {
-                showToast("Erro Growatt: " + err.message, true);
+                errBanner.textContent = "Erro ao ler Growatt: " + err.message;
+                errBanner.classList.remove('hidden');
             } finally {
                 icon.classList.remove('animate-spin');
             }
