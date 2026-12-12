@@ -1,9 +1,49 @@
 import crypto from 'crypto';
 
-// Criptografa a senha no padrão exigido pela API Growatt (MD5 com 'c' nos zeros à esquerda)
+// MD5 padrão (usado pelo portal Web /login da Growatt)
+function standardMd5(password) {
+  return crypto.createHash('md5').update(password).digest('hex');
+}
+
+// MD5 modificado (usado pela API mobile da Growatt)
 function growattMd5(password) {
   const hash = crypto.createHash('md5').update(password).digest('hex');
   return hash.replace(/0([a-f0-9])/g, 'c$1');
+}
+
+async function tryLogin(baseUrl, username, passwordHash) {
+  const loginParams = new URLSearchParams({
+    account: username,
+    password: '',
+    validateCode: '',
+    isReadPact: '0',
+    passwordCrc: passwordHash
+  });
+
+  const loginRes = await fetch(`${baseUrl}/login`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+      'Accept': 'application/json, text/javascript, */*; q=0.01',
+      'X-Requested-With': 'XMLHttpRequest',
+      'Origin': baseUrl,
+      'Referer': `${baseUrl}/login`
+    },
+    body: loginParams.toString()
+  });
+
+  const cookies = loginRes.headers.getSetCookie
+    ? loginRes.headers.getSetCookie().join('; ')
+    : (loginRes.headers.get('set-cookie') || '');
+
+  const raw = await loginRes.text();
+  try {
+    const data = JSON.parse(raw);
+    return { ok: String(data.result) === '1', data, cookies, baseUrl };
+  } catch (e) {
+    return { ok: false, data: { raw: raw.slice(0, 120) }, cookies: '', baseUrl };
+  }
 }
 
 export default async function handler(req, res) {
@@ -24,52 +64,38 @@ export default async function handler(req, res) {
       });
     }
 
-    const baseUrl = 'https://server.growatt.com';
-    const passwordMd5 = growattMd5(password);
+    const md5Std = standardMd5(password);
+    const md5Grw = growattMd5(password);
 
-    // 1. Login Real na API Web Oficial da Growatt (evita bloqueio 403 do User-Agent mobile)
-    const loginParams = new URLSearchParams({
-      account: username,
-      password: '',
-      validateCode: '',
-      isReadPact: '0',
-      passwordCrc: passwordMd5
-    });
+    // Testa servidor Américas/Brasil (server-us) e Global (server) com ambos os hashes
+    const attempts = [
+      ['https://server-us.growatt.com', md5Std],
+      ['https://server-us.growatt.com', md5Grw],
+      ['https://server.growatt.com', md5Std],
+      ['https://server.growatt.com', md5Grw]
+    ];
 
-    const loginRes = await fetch(`${baseUrl}/login`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-        'Accept': 'application/json, text/javascript, */*; q=0.01',
-        'X-Requested-With': 'XMLHttpRequest',
-        'Origin': baseUrl,
-        'Referer': `${baseUrl}/login`
-      },
-      body: loginParams.toString()
-    });
+    let session = null;
+    let lastError = null;
 
-    const cookies = loginRes.headers.getSetCookie
-      ? loginRes.headers.getSetCookie().join('; ')
-      : (loginRes.headers.get('set-cookie') || '');
-
-    const loginRaw = await loginRes.text();
-    let loginData;
-    try {
-      loginData = JSON.parse(loginRaw);
-    } catch (e) {
-      return res.status(502).json({
-        error: `Growatt retornou texto não-JSON no login (HTTP ${loginRes.status}): ${loginRaw.slice(0, 180)}`
-      });
+    for (const [url, hash] of attempts) {
+      const attempt = await tryLogin(url, username, hash);
+      if (attempt.ok) {
+        session = attempt;
+        break;
+      }
+      lastError = attempt.data;
     }
 
-    if (String(loginData.result) !== '1') {
+    if (!session) {
       return res.status(401).json({
-        error: `Login recusado pela Growatt (confira usuário/senha ShinePhone): ${JSON.stringify(loginData).slice(0, 180)}`
+        error: `Login recusado pela Growatt (confira usuário/senha ShinePhone): ${JSON.stringify(lastError).slice(0, 180)}`
       });
     }
 
-    // Busca a lista de plantas (usinas) da conta autenticada
+    const { baseUrl, cookies } = session;
+
+    // 2. Busca a lista de plantas (usinas) da conta autenticada
     const plantListRes = await fetch(`${baseUrl}/index/getPlantListTitle`, {
       method: 'POST',
       headers: {
@@ -96,7 +122,7 @@ export default async function handler(req, res) {
     const plantId = plants[0].id;
     const plantName = plants[0].plantName || 'Usina Growatt';
 
-    // 2. Busca os dados em tempo real da Planta
+    // 3. Busca os dados em tempo real da Planta
     const plantRes = await fetch(`${baseUrl}/panel/getPlantData?plantId=${plantId}`, {
       method: 'POST',
       headers: {
@@ -117,7 +143,7 @@ export default async function handler(req, res) {
     }
     const obj = plantJson.obj || {};
 
-    // 3. Busca os dados detalhados do Inversor
+    // 4. Busca os dados detalhados do Inversor
     const deviceRes = await fetch(`${baseUrl}/panel/getDevicesByPlantList`, {
       method: 'POST',
       headers: {
@@ -149,7 +175,7 @@ export default async function handler(req, res) {
       status: inverter.status === '1' ? 'online' : 'standby'
     };
 
-    // 4. Salva direto na API REST do Supabase usando a chave secreta
+    // 5. Salva direto na API REST do Supabase usando a chave secreta
     const sbRes = await fetch(`${supabaseUrl}/rest/v1/leituras_solares`, {
       method: 'POST',
       headers: {
