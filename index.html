@@ -99,8 +99,25 @@
     <!-- Conteúdo Principal -->
     <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-grow">
 
+        <!-- Navegação Principal entre Usina e Financeiro RGE -->
+        <div class="grid grid-cols-2 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800 shadow-lg">
+            <button onclick="switchMainView('usina')" id="nav-usina" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-md flex items-center justify-center gap-2 transition">
+                <i class="ph-fill ph-sun text-base"></i>
+                <span>Monitoramento Solar</span>
+            </button>
+            <button onclick="switchMainView('financeiro')" id="nav-financeiro" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white flex items-center justify-center gap-2 transition">
+                <i class="ph-fill ph-receipt text-base text-emerald-400"></i>
+                <span>Fatura RGE & Simulador</span>
+            </button>
+        </div>
+
         <!-- Banner de Diagnóstico (só aparece se houver erro) -->
         <div id="errorBanner" class="hidden bg-rose-950/90 border border-rose-500/40 text-rose-200 px-4 py-3 rounded-2xl text-xs leading-relaxed"></div>
+
+        <!-- ========================================================= -->
+        <!-- VISÃO 1: MONITORAMENTO SOLAR (EXISTENTE)                  -->
+        <!-- ========================================================= -->
+        <div id="view-usina" class="space-y-5">
 
         <!-- 1. HERO CARD: Clima + Esfera Líquida Diária + Receita Mensal/Total + 3 Pilares -->
         <section class="hero-solar rounded-3xl p-5 sm:p-6 shadow-2xl relative overflow-hidden">
@@ -406,6 +423,163 @@
             </div>
         </section>
 
+        </div> <!-- Fim view-usina -->
+
+        <!-- ========================================================= -->
+        <!-- VISÃO 2: FINANCEIRO RGE, PERFIL HORÁRIO & SIMULADOR 450W  -->
+        <!-- ========================================================= -->
+        <div id="view-financeiro" class="hidden space-y-5">
+
+            <!-- Cards de Previsão da Fatura RGE Atual -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Previsão a Pagar RGE -->
+                <div class="glass-card rounded-3xl p-5 border-l-4 border-l-rose-500">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Previsão Fatura RGE</span>
+                        <span class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center">
+                            <i class="ph-fill ph-file-text text-lg"></i>
+                        </span>
+                    </div>
+                    <p id="rgeBillEstimate" class="text-3xl font-extrabold text-white mt-2">R$ 255,79</p>
+                    <p id="rgeBillDetail" class="text-[11px] text-slate-400 mt-1.5">Base: 336 kWh rede - 150 kWh injetados + CIP</p>
+                </div>
+
+                <!-- Economia Realizada pelas Placas -->
+                <div class="glass-card rounded-3xl p-5 border-l-4 border-l-emerald-500">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Economia Gerada no Mês</span>
+                        <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                            <i class="ph-fill ph-piggy-bank text-lg"></i>
+                        </span>
+                    </div>
+                    <p id="rgeSavingsEstimate" class="text-3xl font-extrabold text-emerald-400 mt-2">R$ 324,80</p>
+                    <p class="text-[11px] text-slate-400 mt-1.5">Sem placas sua conta seria <strong id="rgeWithoutSolar" class="text-slate-200">R$ 580,59</strong></p>
+                </div>
+
+                <!-- Horário de Maior Gasto -->
+                <div class="glass-card rounded-3xl p-5 border-l-4 border-l-amber-500">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Pico de Gasto (RGE)</span>
+                        <span class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                            <i class="ph-fill ph-clock-countdown text-lg"></i>
+                        </span>
+                    </div>
+                    <p class="text-2xl font-extrabold text-amber-400 mt-2">18h às 22h</p>
+                    <p class="text-[11px] text-slate-400 mt-1.5">Secadora + Chuveiro fora do sol (R$ 1,21/kWh)</p>
+                </div>
+            </div>
+
+            <!-- Gráfico 1: Comparativo Hora a Hora (Geração Solar vs Consumo Casa + Secadora) -->
+            <section class="glass-card rounded-3xl p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="ph-fill ph-chart-line-up text-amber-400"></i>
+                            <span>Quando Você Gasta Mais vs. Geração Solar (24h)</span>
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Faixa verde = energia grátis do sol • Faixa vermelha = energia comprada da RGE</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleDryerScenario('noite')" id="btn-dryer-noite" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-rose-500 text-white transition">Secadora à Noite (Atual)</button>
+                        <button onclick="toggleDryerScenario('sol')" id="btn-dryer-sol" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white transition">Secadora às 13h (Ideal)</button>
+                    </div>
+                </div>
+                <div class="relative h-64 w-full">
+                    <canvas id="hourlyFinanceChart"></canvas>
+                </div>
+                <div id="dryerScenarioTip" class="mt-3 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-200 flex items-center gap-2.5">
+                    <i class="ph-fill ph-warning-circle text-rose-400 text-lg shrink-0"></i>
+                    <span>Usando a secadora entre <strong>18h e 21h</strong>, você paga tarifa cheia da RGE (<strong>~R$ 4,50 por ciclo</strong>). Clique em <strong>"Secadora às 13h"</strong> acima para ver a diferença!</span>
+                </div>
+            </section>
+
+            <!-- Gráfico 2: Comparativo Mensal Histórico RGE (12 Meses) + Simulador de Expansão 450W -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                
+                <!-- Simulador Interativo de Placas de 450W -->
+                <section class="lg:col-span-5 glass-card rounded-3xl p-5 flex flex-col justify-between border border-emerald-500/30">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                                <i class="ph-fill ph-plus-circle text-lg"></i>
+                            </span>
+                            <h2 class="text-base font-bold text-white">Simulador: Adicionar Placas 450W</h2>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-5">Sua usina atual possui <strong class="text-slate-200">7 placas de 450W</strong> (3,15 kWp / Inversor 3 kW). Simule quantas placas extras colocar:</p>
+
+                        <!-- Controle de Quantidade de Placas -->
+                        <div class="bg-slate-950/70 rounded-2xl p-4 border border-slate-800 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-slate-300 font-medium">Placas extras de 450W:</span>
+                                <span id="extraPanelsCount" class="text-xl font-extrabold text-emerald-400">+1 placa</span>
+                            </div>
+                            <input type="range" id="extraPanelsSlider" min="0" max="6" value="1" oninput="updatePanelSimulation()" class="w-full accent-emerald-500 cursor-pointer">
+                            <div class="flex justify-between text-[10px] text-slate-500 font-mono">
+                                <span>0 (Atual)</span>
+                                <span>+1</span>
+                                <span>+2</span>
+                                <span>+3</span>
+                                <span>+4</span>
+                                <span>+5</span>
+                                <span>+6</span>
+                            </div>
+                        </div>
+
+                        <!-- Resultados da Simulação -->
+                        <div class="mt-4 space-y-2.5 text-xs">
+                            <div class="flex justify-between py-2 border-b border-slate-800/80">
+                                <span class="text-slate-400">Nova Potência Total:</span>
+                                <strong id="simTotalKwp" class="text-white">3,60 kWp (8 placas de 450W)</strong>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-slate-800/80">
+                                <span class="text-slate-400">Geração Extra Mensal (RS):</span>
+                                <strong id="simExtraKwh" class="text-sky-400">+49 kWh/mês</strong>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-slate-800/80">
+                                <span class="text-slate-400">Economia Extra na Fatura:</span>
+                                <strong id="simExtraSavings" class="text-emerald-400">+R$ 54,88 / mês</strong>
+                            </div>
+                            <div class="flex justify-between py-2">
+                                <span class="text-slate-300 font-semibold">Nova Fatura Estimada RGE:</span>
+                                <strong id="simNewBill" class="text-lg font-extrabold text-amber-400">R$ 200,91</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="simTechnicalNote" class="mt-4 p-3 rounded-2xl bg-sky-500/10 border border-sky-500/25 text-[11px] text-sky-200 leading-relaxed">
+                        <strong>Nota Técnica:</strong> Seu inversor de 3 kW suporta até <strong>8 ou 9 placas de 450W</strong> (overload seguro de 120% a 135%) sem precisar trocar o inversor!
+                    </div>
+                </section>
+
+                <!-- Gráfico Comparativo: Atual vs Com Placas Extras -->
+                <section class="lg:col-span-7 glass-card rounded-3xl p-5 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-base font-bold text-white">Impacto na Conta RGE (R$ / mês)</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Comparativo entre sua fatura atual (R$ 255,79) e o cenário com mais placas de 450W</p>
+                    </div>
+                    <div class="relative h-64 w-full my-3">
+                        <canvas id="panelComparisonChart"></canvas>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center pt-3 border-t border-slate-800/80 text-xs">
+                        <div class="bg-slate-950/60 p-2.5 rounded-xl">
+                            <p class="text-[10px] text-slate-400">Sem Solar</p>
+                            <p class="font-bold text-rose-400">R$ 580,59</p>
+                        </div>
+                        <div class="bg-slate-950/60 p-2.5 rounded-xl">
+                            <p class="text-[10px] text-slate-400">Hoje (7 placas)</p>
+                            <p class="font-bold text-amber-400">R$ 255,79</p>
+                        </div>
+                        <div class="bg-slate-950/60 p-2.5 rounded-xl border border-emerald-500/30">
+                            <p class="text-[10px] text-slate-400">Simulado</p>
+                            <p id="simFooterBill" class="font-bold text-emerald-400">R$ 200,91</p>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+        </div> <!-- Fim view-financeiro -->
+
     </main>
 
     <!-- Modal de Configuração do Supabase -->
@@ -450,37 +624,162 @@
         let pollTimer = null;
         let currentTab = 'hora';
         let cachedRows = [];
+        let hourlyFinanceChart = null;
+        let panelComparisonChart = null;
+        let dryerScenario = 'noite';
 
-        let appState = {
-            supabaseUrl: localStorage.getItem('growatt_sb_url') || 'https://zofxaqxadzhkyrczhcab.supabase.co',
-            supabaseKey: localStorage.getItem('growatt_sb_key') || '',
-            tableName: 'leituras_solares',
-            tariff: 0.92,
-            maxCapacityKw: 3.0
-        };
+        function switchMainView(view) {
+            const usinaView = document.getElementById('view-usina');
+            const finView = document.getElementById('view-financeiro');
+            const navUsina = document.getElementById('nav-usina');
+            const navFin = document.getElementById('nav-financeiro');
 
-        const todayStr = new Date().toLocaleDateString('pt-BR');
-        document.getElementById('chartDateBadge').textContent = todayStr;
+            if (view === 'usina') {
+                usinaView.classList.remove('hidden');
+                finView.classList.add('hidden');
+                navUsina.className = 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-md flex items-center justify-center gap-2 transition';
+                navFin.className = 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white flex items-center justify-center gap-2 transition';
+            } else {
+                usinaView.classList.add('hidden');
+                finView.classList.remove('hidden');
+                navFin.className = 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md flex items-center justify-center gap-2 transition';
+                navUsina.className = 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white flex items-center justify-center gap-2 transition';
+                initFinanceCharts();
+                updatePanelSimulation();
+            }
+        }
 
-        async function fetchLocalWeather() {
-            try {
-                const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-29.5836&longitude=-50.9039&current=temperature_2m,weather_code&timezone=America%2FSao_Paulo');
-                const data = await res.json();
-                if (data && data.current) {
-                    const temp = data.current.temperature_2m.toFixed(1);
-                    const code = data.current.weather_code;
-                    let desc = 'Céu Limpo';
-                    let icon = 'ph-sun';
-                    if (code >= 1 && code <= 3) { desc = 'Parcialmente Nublado'; icon = 'ph-cloud-sun'; }
-                    else if (code >= 45 && code <= 48) { desc = 'Neblina'; icon = 'ph-cloud-fog'; }
-                    else if (code >= 51 && code <= 67) { desc = 'Chuva Leve'; icon = 'ph-cloud-rain'; }
-                    else if (code >= 80 && code <= 99) { desc = 'Pancadas de Chuva'; icon = 'ph-cloud-lightning'; }
+        function initFinanceCharts() {
+            if (!hourlyFinanceChart) {
+                const hCtx = document.getElementById('hourlyFinanceChart').getContext('2d');
+                hourlyFinanceChart = new Chart(hCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['00h', '02h', '04h', '06h', '08h', '10h', '12h', '13h', '15h', '17h', '19h', '20h', '22h'],
+                        datasets: [
+                            {
+                                label: 'Geração Solar (W)',
+                                data: [0, 0, 0, 180, 950, 1980, 2450, 2400, 1750, 480, 0, 0, 0],
+                                borderColor: '#10b981',
+                                backgroundColor: 'rgba(16, 185, 129, 0.22)',
+                                borderWidth: 2.5,
+                                fill: true,
+                                tension: 0.4
+                            },
+                            {
+                                label: 'Consumo Casa + Secadora (W)',
+                                data: [280, 240, 230, 350, 520, 610, 890, 720, 650, 820, 2650, 2400, 980],
+                                borderColor: '#f43f5e',
+                                backgroundColor: 'rgba(244, 63, 94, 0.18)',
+                                borderWidth: 2.5,
+                                fill: true,
+                                tension: 0.4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { labels: { color: '#cbd5e1', font: { size: 11 } } }
+                        },
+                        scales: {
+                            x: { grid: { color: 'rgba(51, 65, 85, 0.25)' }, ticks: { color: '#64748b', font: { size: 11 } } },
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: 'rgba(51, 65, 85, 0.25)' },
+                                ticks: { color: '#64748b', font: { size: 11 }, callback: (v) => v + ' W' }
+                            }
+                        }
+                    }
+                });
+            }
 
-                    document.getElementById('weatherText').textContent = `${desc}, ${temp}°C`;
-                    document.getElementById('weatherIcon').innerHTML = `<i class="ph-fill ${icon} text-base"></i>`;
-                }
-            } catch (e) {
-                document.getElementById('weatherText').textContent = 'Nova Hartz, RS';
+            if (!panelComparisonChart) {
+                const pCtx = document.getElementById('panelComparisonChart').getContext('2d');
+                panelComparisonChart = new Chart(pCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Sem Solar', 'Hoje (7 placas)', 'Com Placas Extras', 'Meta Mínima RGE'],
+                        datasets: [{
+                            label: 'Fatura Mensal RGE (R$)',
+                            data: [580.59, 255.79, 200.91, 46.80],
+                            backgroundColor: ['#f43f5e', '#f59e0b', '#10b981', '#38bdf8'],
+                            borderRadius: 10
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11 } } },
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: 'rgba(51, 65, 85, 0.25)' },
+                                ticks: { color: '#64748b', font: { size: 11 }, callback: (v) => 'R$ ' + v }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function toggleDryerScenario(mode) {
+            dryerScenario = mode;
+            const btnNoite = document.getElementById('btn-dryer-noite');
+            const btnSol = document.getElementById('btn-dryer-sol');
+            const tip = document.getElementById('dryerScenarioTip');
+
+            if (mode === 'noite') {
+                btnNoite.className = 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-rose-500 text-white transition';
+                btnSol.className = 'px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white transition';
+                hourlyFinanceChart.data.datasets[1].data = [280, 240, 230, 350, 520, 610, 890, 720, 650, 820, 2650, 2400, 980];
+                tip.className = 'mt-3 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-200 flex items-center gap-2.5';
+                tip.innerHTML = `<i class="ph-fill ph-warning-circle text-rose-400 text-lg shrink-0"></i><span>Usando a secadora entre <strong>18h e 21h</strong>, você paga tarifa cheia da RGE (<strong>~R$ 4,50 por ciclo</strong>). Clique em <strong>"Secadora às 13h"</strong> acima para ver a diferença!</span>`;
+            } else {
+                btnSol.className = 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-500 text-slate-950 transition';
+                btnNoite.className = 'px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white transition';
+                hourlyFinanceChart.data.datasets[1].data = [280, 240, 230, 350, 520, 610, 2150, 2280, 650, 820, 920, 780, 480];
+                tip.className = 'mt-3 p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-200 flex items-center gap-2.5';
+                tip.innerHTML = `<i class="ph-fill ph-check-circle text-emerald-400 text-lg shrink-0"></i><span><strong>Cenário Ideal:</strong> Às 13h seus painéis geram ~2.400 W e cobrem a secadora na hora, reduzindo sua conta RGE em cerca de <strong>R$ 85 a R$ 110/mês</strong>!</span>`;
+            }
+            hourlyFinanceChart.update();
+        }
+
+        function updatePanelSimulation() {
+            const extra = parseInt(document.getElementById('extraPanelsSlider').value, 10);
+            const totalPanels = 7 + extra; // 7 x 450W = 3.15 kWp
+            const totalKwp = (totalPanels * 0.45).toFixed(2);
+            // Cada placa de 450W gera ~49 kWh/mês na média anual de Nova Hartz/RS
+            const extraKwh = Math.round(extra * 49);
+            // Economia líquida por kWh injetado considerando Fio B (~R$ 1,12/kWh)
+            const extraSavings = extraKwh * 1.12;
+            const currentBill = 255.79;
+            const minBill = 46.80; // Taxa mínima monofásica (30 kWh + CIP R$ 10,36)
+            const newBill = Math.max(minBill, currentBill - extraSavings);
+
+            document.getElementById('extraPanelsCount').textContent = extra === 0 ? '0 placas (Atual)' : `+${extra} placa${extra > 1 ? 's' : ''}`;
+            document.getElementById('simTotalKwp').textContent = `${totalKwp.replace('.', ',')} kWp (${totalPanels} placas de 450W)`;
+            document.getElementById('simExtraKwh').textContent = `+${extraKwh} kWh/mês`;
+            document.getElementById('simExtraSavings').textContent = `+R$ ${extraSavings.toFixed(2).replace('.', ',')} / mês`;
+            document.getElementById('simNewBill').textContent = `R$ ${newBill.toFixed(2).replace('.', ',')}`;
+            document.getElementById('simFooterBill').textContent = `R$ ${newBill.toFixed(2).replace('.', ',')}`;
+
+            const note = document.getElementById('simTechnicalNote');
+            if (extra === 0) {
+                note.innerHTML = `<strong>Cenário Atual:</strong> Com 7 placas de 450W (3,15 kWp) e a secadora ligada, faltam cerca de <strong>186 kWh/mês</strong> para zerar a conta.`;
+            } else if (extra <= 2) {
+                note.innerHTML = `<strong>Excelente Custo-Benefício:</strong> Com +${extra} placa(s) de 450W (${totalKwp.replace('.', ',')} kWp), você <strong>NÃO precisa trocar o inversor de 3 kW</strong> (suporta até 9 placas de 450W).`;
+            } else if (extra === 3) {
+                note.innerHTML = `<strong>Quase Zerando:</strong> Com +3 placas (10 placas = 4,50 kWp), sua fatura cai para ~R$ 91/mês. Consulte seu instalador sobre o limite DC do inversor.`;
+            } else {
+                note.innerHTML = `<strong>Fatura Mínima Atingida!</strong> Com +${extra} placas (${totalKwp.replace('.', ',')} kWp), você volta a pagar apenas a taxa mínima da RGE (~R$ 46,80/mês) mesmo usando a secadora!`;
+            }
+
+            if (panelComparisonChart) {
+                panelComparisonChart.data.datasets[0].data[2] = Number(newBill.toFixed(2));
+                panelComparisonChart.update();
             }
         }
 
