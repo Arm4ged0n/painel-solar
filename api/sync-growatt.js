@@ -9,8 +9,8 @@ function growattMd5(password) {
   return hash.replace(/0([a-f0-9])/g, 'c$1');
 }
 
-async function tryLogin(baseUrl, username, passwordHash) {
-  const loginParams = new URLSearchParams({
+async function loginGrowatt(baseUrl, username, passwordHash) {
+  const params = new URLSearchParams({
     account: username,
     password: '',
     validateCode: '',
@@ -18,30 +18,26 @@ async function tryLogin(baseUrl, username, passwordHash) {
     passwordCrc: passwordHash
   });
 
-  const loginRes = await fetch(`${baseUrl}/login`, {
+  const res = await fetch(`${baseUrl}/login`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
       'Accept': 'application/json, text/javascript, */*; q=0.01',
       'X-Requested-With': 'XMLHttpRequest',
       'Origin': baseUrl,
       'Referer': `${baseUrl}/login`
     },
-    body: loginParams.toString()
+    body: params.toString()
   });
 
-  const cookies = typeof loginRes.headers.getSetCookie === 'function'
-    ? loginRes.headers.getSetCookie().join('; ')
-    : (loginRes.headers.get('set-cookie') || '');
+  const cookies = typeof res.headers.getSetCookie === 'function'
+    ? res.headers.getSetCookie().join('; ')
+    : (res.headers.get('set-cookie') || '');
 
-  const raw = await loginRes.text();
-  try {
-    const data = JSON.parse(raw);
-    return { ok: String(data.result) === '1', data, cookies, baseUrl };
-  } catch {
-    return { ok: false, data: { raw: raw.slice(0, 120) }, cookies: '', baseUrl };
-  }
+  const text = await res.text();
+  const data = JSON.parse(text);
+  return { ok: String(data.result) === '1', data, cookies, baseUrl };
 }
 
 export default async function handler(req, res) {
@@ -51,51 +47,29 @@ export default async function handler(req, res) {
     const supabaseUrl = (process.env.SUPABASE_URL || 'https://zofxaqxadzhkyrczhcab.supabase.co').trim();
     const supabaseSecret = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 
-    const missing = [];
-    if (!username) missing.push('GROWATT_USERNAME');
-    if (!password) missing.push('GROWATT_PASSWORD');
-    if (!supabaseSecret) missing.push('SUPABASE_SERVICE_ROLE_KEY');
-
-    if (missing.length > 0) {
+    if (!username || !password || !supabaseSecret) {
       return res.status(400).json({
-        error: `Variáveis faltando na Vercel: ${missing.join(', ')}.`
+        error: 'Verifique GROWATT_USERNAME, GROWATT_PASSWORD e SUPABASE_SERVICE_ROLE_KEY na Vercel.'
       });
     }
 
-    const md5Std = standardMd5(password);
-    const md5Grw = growattMd5(password);
-
-    const attempts = [
-      ['https://server-us.growatt.com', md5Std],
-      ['https://server-us.growatt.com', md5Grw],
-      ['https://server.growatt.com', md5Std],
-      ['https://server.growatt.com', md5Grw]
-    ];
-
-    let session = null;
-    let lastError = null;
-
-    for (const [url, hash] of attempts) {
-      try {
-        const attempt = await tryLogin(url, username, hash);
-        if (attempt.ok) {
-          session = attempt;
-          break;
-        }
-        lastError = attempt.data;
-      } catch (err) {
-        lastError = err.message;
-      }
+    // Região Brazil do ShinePhone conecta em server-us.growatt.com
+    let session = await loginGrowatt('https://server-us.growatt.com', username, standardMd5(password));
+    if (!session.ok) {
+      session = await loginGrowatt('https://server-us.growatt.com', username, growattMd5(password));
     }
-
-    if (!session) {
+    if (!session.ok) {
+      session = await loginGrowatt('https://server.growatt.com', username, standardMd5(password));
+    }
+    if (!session.ok) {
       return res.status(401).json({
-        error: `Login recusado pela Growatt: ${JSON.stringify(lastError).slice(0, 180)}`
+        error: `Falha no login Growatt: ${JSON.stringify(session.data).slice(0, 160)}`
       });
     }
 
     const { baseUrl, cookies } = session;
 
+    // 1. Lista usinas
     const plantListRes = await fetch(`${baseUrl}/index/getPlantListTitle`, {
       method: 'POST',
       headers: {
@@ -105,24 +79,15 @@ export default async function handler(req, res) {
         'Referer': `${baseUrl}/index`
       }
     });
-
-    const plantListRaw = await plantListRes.text();
-    let plants;
-    try {
-      plants = JSON.parse(plantListRaw);
-    } catch {
-      return res.status(502).json({
-        error: `Erro ao listar usinas na Growatt: ${plantListRaw.slice(0, 180)}`
-      });
-    }
-
+    const plants = await plantListRes.json();
     if (!Array.isArray(plants) || plants.length === 0) {
-      return res.status(404).json({ error: 'Nenhuma usina solar encontrada.' });
+      return res.status(404).json({ error: 'Nenhuma planta encontrada.' });
     }
     const plantId = plants[0].id;
-    const plantName = plants[0].plantName || 'Usina Growatt';
+    const plantName = plants[0].plantName || 'SANDRO DE SOUZA FAGUNDES';
 
-    const deviceRes = await fetch(`${baseUrl}/panel/getDevicesByPlantList`, {
+    // 2. Busca dados do Inversor (CRG8BLW08S) em tempo real
+    const devRes = await fetch(`${baseUrl}/panel/getDevicesByPlantList`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
@@ -133,14 +98,12 @@ export default async function handler(req, res) {
       },
       body: new URLSearchParams({ plantId: String(plantId), currPage: '1' }).toString()
     });
-
-    const deviceRaw = await deviceRes.text();
-    let deviceJson = {};
-    try { deviceJson = JSON.parse(deviceRaw); } catch {}
-    const inverter = (deviceJson.obj && Array.isArray(deviceJson.obj.datas) && deviceJson.obj.datas[0])
-      ? deviceJson.obj.datas[0]
+    const devJson = await devRes.json();
+    const inverter = (devJson.obj && Array.isArray(devJson.obj.datas) && devJson.obj.datas[0])
+      ? devJson.obj.datas[0]
       : {};
 
+    // 3. Busca resumo da Planta como fallback
     const plantRes = await fetch(`${baseUrl}/panel/getPlantData?plantId=${plantId}`, {
       method: 'POST',
       headers: {
@@ -150,24 +113,17 @@ export default async function handler(req, res) {
         'Referer': `${baseUrl}/index`
       }
     });
-
-    const plantRaw = await plantRes.text();
-    let plantJson = {};
-    try { plantJson = JSON.parse(plantRaw); } catch {}
+    const plantJson = await plantRes.json();
     const obj = plantJson.obj || {};
 
-    const rawWatts = (inverter.pac !== undefined && inverter.pac !== null) ? inverter.pac : (obj.currentPower || 0);
-    const rawDaily = (inverter.eToday !== undefined && inverter.eToday !== null) ? inverter.eToday : (obj.eToday || 0);
-    const rawMonthly = (inverter.eMonth !== undefined && inverter.eMonth !== null) ? inverter.eMonth : (obj.eMonth || 0);
-    const rawTotal = (inverter.eTotal !== undefined && inverter.eTotal !== null) ? inverter.eTotal : (obj.eTotal || 0);
-
-    const currentPowerWatts = parseFloat(rawWatts) || 0;
-    const dailyKwh = parseFloat(rawDaily) || 0;
-    const monthlyKwh = parseFloat(rawMonthly) || 0;
-    const totalKwh = parseFloat(rawTotal) || 0;
+    // Prioriza sempre o medidor do inversor (inverter.eToday / inverter.pac)
+    const powerWatts = parseFloat(inverter.pac !== undefined ? inverter.pac : (obj.currentPower || 0)) || 0;
+    const dailyKwh = parseFloat(inverter.eToday !== undefined ? inverter.eToday : (obj.eToday || 0)) || 0;
+    const monthlyKwh = parseFloat(inverter.eMonth !== undefined ? inverter.eMonth : (obj.eMonth || 0)) || 0;
+    const totalKwh = parseFloat(inverter.eTotal !== undefined ? inverter.eTotal : (obj.eTotal || 0)) || 0;
 
     const readingPayload = {
-      power_kw: Number((currentPowerWatts / 1000).toFixed(3)),
+      power_kw: Number((powerWatts / 1000).toFixed(3)),
       daily_kwh: dailyKwh,
       monthly_kwh: monthlyKwh,
       total_kwh: totalKwh,
@@ -176,6 +132,7 @@ export default async function handler(req, res) {
       status: String(inverter.status) === '1' ? 'online' : 'standby'
     };
 
+    // 4. Salva leitura no Supabase
     const sbRes = await fetch(`${supabaseUrl}/rest/v1/leituras_solares`, {
       method: 'POST',
       headers: {
@@ -189,7 +146,7 @@ export default async function handler(req, res) {
 
     if (!sbRes.ok) {
       const sbErr = await sbRes.text();
-      throw new Error(`Erro ao gravar no Supabase (${sbRes.status}): ${sbErr}`);
+      return res.status(502).json({ error: `Erro Supabase (${sbRes.status}): ${sbErr}` });
     }
 
     const inserted = await sbRes.json();
@@ -201,7 +158,6 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error('Erro na sincronização Growatt:', error);
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: error.message || 'Erro interno' });
   }
 }
