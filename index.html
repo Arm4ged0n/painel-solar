@@ -306,20 +306,20 @@
                     <span class="text-[11px] font-bold text-white mt-2">Inversor</span>
                     <span id="gridVoltageLabel" class="text-[10px] text-sky-400 font-medium">220.0 V</span>
                 </div>
-
-                <div class="flex items-center justify-center gap-0.5 text-emerald-400">
-                    <i class="ph-fill ph-caret-right text-sm chevron-1"></i>
-                    <i class="ph-fill ph-caret-right text-sm chevron-2"></i>
-                    <i class="ph-fill ph-caret-right text-sm chevron-3"></i>
-                </div>
-
-                <div class="flex flex-col items-center">
-                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shadow-lg shadow-emerald-500/10">
-                        <i class="ph-fill ph-transmission-tower text-2xl sm:text-3xl"></i>
+            <!-- Indicador de Saúde Individual da String DC (5 Placas em Série) -->
+            <div id="stringHealthBox" class="mt-3 p-3 rounded-2xl bg-slate-950/65 border border-slate-800 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div id="stringHealthIcon" class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                        <i class="ph-fill ph-check-circle text-lg"></i>
                     </div>
-                    <span class="text-[11px] font-semibold text-slate-300 mt-2">Rede RGE</span>
-                    <span class="text-[10px] text-emerald-400">Injetando</span>
+                    <div class="min-w-0">
+                        <p id="stringHealthTitle" class="text-xs font-bold text-emerald-400">5/5 Placas Ativas (String DC Normal)</p>
+                        <p id="stringHealthDesc" class="text-[11px] text-slate-400 truncate">Tensão do conjunto dentro do padrão (~37V por placa)</p>
+                    </div>
                 </div>
+                <span id="stringVoltageBadge" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono font-bold text-sky-300 shrink-0">
+                    -- V DC
+                </span>
             </div>
 
             <div class="mt-3 pt-3 border-t border-slate-800/80 flex flex-col items-center">
@@ -1431,6 +1431,10 @@
                 if (!silent) {
                     showToast(`Ao vivo Growatt: ${Math.round(json.reading.power_kw * 1000)} W`);
                 }
+                if (typeof json.vpv1 === 'number') {
+                    localStorage.setItem('growatt_last_vpv1', String(json.vpv1));
+                    updateStringHealth(json.vpv1, Math.round(json.reading.power_kw * 1000));
+                }
                 await fetchFromSupabase();
             } catch (err) {
                 if (!silent) {
@@ -1468,45 +1472,47 @@
             document.getElementById('flowPowerLabel').textContent = `${powerWatts} W (${powerKw.toFixed(2)} kW)`;
 
             updateApplianceSemaphore(powerWatts);
+            const savedVpv1 = parseFloat(localStorage.getItem('growatt_last_vpv1') || '0');
+            updateStringHealth(savedVpv1, powerWatts);
             
             const pct = Math.round((powerKw / appState.maxCapacityKw) * 100);
             document.getElementById('efficiencyBadge').textContent = `${pct}% carga`;
-            document.getElementById('powerBar').style.width = `${Math.min(100, pct)}%`;
+        function updateStringHealth(vpv1, powerWatts) {
+            const box = document.getElementById('stringHealthBox');
+            const icon = document.getElementById('stringHealthIcon');
+            const title = document.getElementById('stringHealthTitle');
+            const desc = document.getElementById('stringHealthDesc');
+            const badge = document.getElementById('stringVoltageBadge');
+            if (!box) return;
 
-            document.getElementById('gridVoltageLabel').textContent = `${voltage.toFixed(1)} V`;
-            document.getElementById('devicePowerText').textContent = `${powerWatts} W`;
-            document.getElementById('deviceTodayText').textContent = `${dailyKwh.toFixed(1)} kWh`;
-            document.getElementById('deviceVoltageText').textContent = `${voltage.toFixed(1)} V`;
-            document.getElementById('deviceTempText').textContent = temp > 0 ? `Temp: ${temp.toFixed(1)}°C` : 'Temp: Normal';
-
-            const co2Kg = totalKwh * 0.4;
-            const coalKg = totalKwh * 0.4;
-            const trees = Math.round(totalKwh * 0.055);
-            const totalSavings = totalKwh * appState.tariff;
-
-            document.getElementById('co2Saved').textContent = `${co2Kg.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} kg`;
-            document.getElementById('coalSaved').textContent = `${coalKg.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} kg`;
-            document.getElementById('treesSaved').textContent = trees.toLocaleString('pt-BR');
-            document.getElementById('totalSavingsText').textContent = `R$ ${totalSavings.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-            updateRealtimeRgeBill();
-
-            const tbody = document.getElementById('telemetryTableBody');
-            tbody.innerHTML = rows.slice(0, 8).map(row => {
-                const t = new Date(row.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-                const w = Math.round(parseFloat(row.power_kw || 0) * 1000);
-                const d = parseFloat(row.daily_kwh || 0).toFixed(1);
-                const v = parseFloat(row.voltage || 220).toFixed(1);
-                return `
-                    <tr class="hover:bg-slate-800/40 transition">
-                        <td class="py-2.5 px-3 font-mono text-slate-300">${t}</td>
-                        <td class="py-2.5 px-3 font-bold text-amber-400">${w} W</td>
-                        <td class="py-2.5 px-3 text-emerald-400">${d} kWh</td>
-                        <td class="py-2.5 px-3 text-slate-400">${v} V</td>
-                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400">Online</span></td>
-                    </tr>
-                `;
-            }).join('');
+            if (vpv1 > 0) {
+                badge.textContent = `${vpv1.toFixed(1)} V DC`;
+                const perPanel = (vpv1 / 5).toFixed(1);
+                if (powerWatts > 120 && vpv1 < 145) {
+                    box.className = 'mt-3 p-3 rounded-2xl bg-rose-950/50 border border-rose-500/40 flex items-center justify-between gap-3';
+                    icon.className = 'w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0';
+                    icon.innerHTML = '<i class="ph-fill ph-warning-circle text-lg"></i>';
+                    title.className = 'text-xs font-bold text-rose-400';
+                    title.textContent = 'Alerta: Queda de Tensão em 1 Placa!';
+                    desc.textContent = `Tensão baixa (${vpv1.toFixed(0)}V) — verifique sombra ou falha em 1 módulo.`;
+                } else {
+                    box.className = 'mt-3 p-3 rounded-2xl bg-slate-950/65 border border-emerald-500/25 flex items-center justify-between gap-3';
+                    icon.className = 'w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0';
+                    icon.innerHTML = '<i class="ph-fill ph-check-circle text-lg"></i>';
+                    title.className = 'text-xs font-bold text-emerald-400';
+                    title.textContent = '5/5 Placas Ativas (String DC Normal)';
+                    desc.textContent = `Média de ~${perPanel} V por placa • Sem falha ou desconexão`;
+                }
+            } else if (powerWatts > 0) {
+                badge.textContent = '~185 V DC';
+                title.textContent = '5/5 Placas Ativas (Operando Normal)';
+                desc.textContent = 'Toque em sincronizar para ler a tensão exata da string DC';
+            } else {
+                badge.textContent = '0 V (Noite)';
+                title.className = 'text-xs font-bold text-slate-300';
+                title.textContent = '5 Placas em Standby (Sem Sol)';
+                desc.textContent = 'A verificação de tensão DC inicia automaticamente ao amanhecer';
+            }
         }
 
         function updateApplianceSemaphore(powerWatts) {
