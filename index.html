@@ -306,6 +306,22 @@
                     <span class="text-[11px] font-bold text-white mt-2">Inversor</span>
                     <span id="gridVoltageLabel" class="text-[10px] text-sky-400 font-medium">220.0 V</span>
                 </div>
+
+                <div class="flex items-center justify-center gap-0.5 text-emerald-400">
+                    <i class="ph-fill ph-caret-right text-sm chevron-1"></i>
+                    <i class="ph-fill ph-caret-right text-sm chevron-2"></i>
+                    <i class="ph-fill ph-caret-right text-sm chevron-3"></i>
+                </div>
+
+                <div class="flex flex-col items-center">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shadow-lg shadow-emerald-500/10">
+                        <i class="ph-fill ph-house-line text-2xl sm:text-3xl"></i>
+                    </div>
+                    <span class="text-[11px] font-semibold text-slate-300 mt-2">Rede RGE</span>
+                    <span id="flowStatusText" class="text-[10px] text-emerald-400 font-medium">Standby</span>
+                </div>
+            </div>
+
             <!-- Indicador de Saúde Individual da String DC (5 Placas em Série) -->
             <div id="stringHealthBox" class="mt-3 p-3 rounded-2xl bg-slate-950/65 border border-slate-800 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -1477,6 +1493,44 @@
             
             const pct = Math.round((powerKw / appState.maxCapacityKw) * 100);
             document.getElementById('efficiencyBadge').textContent = `${pct}% carga`;
+            document.getElementById('powerBar').style.width = `${Math.min(100, Math.max(0, pct))}%`;
+            document.getElementById('gridVoltageLabel').textContent = `${voltage.toFixed(1)} V`;
+            document.getElementById('flowStatusText').textContent = powerWatts > 0 ? 'Injetando' : 'Standby';
+
+            document.getElementById('devicePowerText').textContent = `${powerWatts} W`;
+            document.getElementById('deviceTodayText').textContent = `${dailyKwh.toFixed(1)} kWh`;
+            document.getElementById('deviceVoltageText').textContent = `${voltage.toFixed(1)} V`;
+            document.getElementById('deviceTempText').textContent = temp > 0 ? `Temp: ${temp.toFixed(1)}°C` : 'Temp: Normal';
+
+            const totalSavings = totalKwh * appState.tariff;
+            document.getElementById('totalSavingsText').textContent = `R$ ${totalSavings.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('co2Saved').textContent = `${(totalKwh * 0.475).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} kg`;
+            document.getElementById('coalSaved').textContent = `${(totalKwh * 0.400).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} kg`;
+            document.getElementById('treesSaved').textContent = Math.max(1, Math.round(totalKwh * 0.055)).toLocaleString('pt-BR');
+
+            const tbody = document.getElementById('telemetryTableBody');
+            tbody.innerHTML = rows.slice(0, 10).map(r => {
+                const t = new Date(r.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                const w = Math.round(parseFloat(r.power_kw || 0) * 1000);
+                const d = parseFloat(r.daily_kwh || 0).toFixed(1);
+                const v = parseFloat(r.voltage || 220).toFixed(1);
+                const isOnline = w > 0 || r.status === 'online';
+                return `
+                    <tr class="hover:bg-slate-800/30 transition">
+                        <td class="py-2.5 px-3 font-mono text-slate-300">${t}</td>
+                        <td class="py-2.5 px-3 font-bold text-amber-400">${w} W</td>
+                        <td class="py-2.5 px-3 text-emerald-400 font-semibold">${d} kWh</td>
+                        <td class="py-2.5 px-3 text-slate-400">${v} V</td>
+                        <td class="py-2.5 px-3">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isOnline ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 text-slate-400'}">
+                                ${isOnline ? 'Ativo' : 'Standby'}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
         function updateStringHealth(vpv1, powerWatts) {
             const box = document.getElementById('stringHealthBox');
             const icon = document.getElementById('stringHealthIcon');
