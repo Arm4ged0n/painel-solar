@@ -236,15 +236,15 @@
                 <!-- Grade de Aparelhos Reais da Casa -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <!-- 1. Ar-Condicionado TCL com seletor de temperatura -->
-                    <div id="card-ac-tcl" class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 transition">
-                        <button type="button" onclick="toggleHomeAppliance('ac_tcl')" class="flex items-center gap-2.5 text-left min-w-0 flex-1">
+                    <div id="card-ac_tcl" onclick="toggleHomeAppliance('ac_tcl')" role="button" tabindex="0" class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 transition cursor-pointer select-none">
+                        <div class="flex items-center gap-2.5 text-left min-w-0 flex-1">
                             <span id="check-ac_tcl" class="w-5 h-5 rounded-md border border-slate-600 flex items-center justify-center text-xs shrink-0"></span>
                             <div class="min-w-0">
                                 <p class="text-xs font-bold text-white truncate">Ar TCL Inverter</p>
                                 <p id="watts-ac_tcl" class="text-[10px] text-slate-400">~950 W (22°C)</p>
                             </div>
-                        </button>
-                        <select id="tclTempSelect" onchange="updateTclTemperature(this.value)" title="Temperatura TCL" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold text-sky-300 focus:outline-none">
+                        </div>
+                        <select id="tclTempSelect" onclick="event.stopPropagation()" onchange="updateTclTemperature(this.value)" title="Temperatura TCL" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-sky-300 focus:outline-none shrink-0">
                             <option value="20">20°C</option>
                             <option value="21">21°C</option>
                             <option value="22" selected>22°C</option>
@@ -1048,7 +1048,6 @@
             const baseConsRead = 12195;
             const baseInjRead = 7431;
 
-            // Default calibrado com a leitura de 12.404 feita em 13/12/2026
             const savedConsRead = parseFloat(localStorage.getItem('rge_cons_read') || '12404');
             const savedConsDateStr = localStorage.getItem('rge_cons_date') || '2026-12-13';
             const savedInjRead = parseFloat(localStorage.getItem('rge_inj_read') || '0');
@@ -1056,7 +1055,6 @@
             const latestGrowatt = cachedRows[0] || {};
             const growattMonthlyKwh = parseFloat(latestGrowatt.monthly_kwh || 98.5);
 
-            // Calcula avanço automático diário desde a data em que o relógio foi lido
             let consumedSoFar = 0;
             if (savedConsRead > baseConsRead) {
                 const readDate = new Date(savedConsDateStr + 'T12:00:00');
@@ -1069,7 +1067,6 @@
                 consumedSoFar = Math.round((336 / 30) * elapsedDays);
             }
 
-            // Soma os ~38 kWh gerados nos 4 dias finais de Novembro (27/11 a 30/11) + geração ao vivo de Dezembro
             const novTailSolarKwh = 38.0;
             const totalCycleSolarKwh = novTailSolarKwh + growattMonthlyKwh;
 
@@ -1599,7 +1596,6 @@
             document.getElementById('treesSaved').textContent = trees.toLocaleString('pt-BR');
             document.getElementById('totalSavingsText').textContent = `R$ ${totalSavings.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-            // Atualiza também a fatura RGE ao vivo a cada leitura da Growatt
             updateRealtimeRgeBill();
 
             const tbody = document.getElementById('telemetryTableBody');
@@ -1721,7 +1717,6 @@
                 }
             });
 
-            // Soma ~220 W de base da casa (geladeira + roteador + stand-by)
             const baseHouseWatts = 220;
             const totalHouseDemand = totalApplianceWatts > 0 ? totalApplianceWatts + baseHouseWatts : 0;
 
@@ -1827,7 +1822,6 @@
 
         function startLivePolling() {
             fetchFromSupabase();
-            // Sincroniza direto com a Growatt ao abrir a página e a cada 5 minutos
             syncNow(true);
             if (pollTimer) clearInterval(pollTimer);
             if (growattAutoSyncTimer) clearInterval(growattAutoSyncTimer);
