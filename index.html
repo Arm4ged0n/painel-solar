@@ -216,6 +216,112 @@
                 </div>
             </div>
 
+            <!-- Painel Interativo: O que estou usando agora na casa -->
+            <div class="mb-4 p-4 rounded-2xl bg-slate-950/75 border border-slate-800 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center">
+                            <i class="ph-fill ph-toggle-right text-base"></i>
+                        </span>
+                        <div>
+                            <h3 class="text-xs font-bold text-white">O que estou usando agora?</h3>
+                            <p class="text-[10px] text-slate-400">Toque para marcar e calcular o saldo com suas 5 placas</p>
+                        </div>
+                    </div>
+                    <div id="activeLoadSummaryBadge" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-300">
+                        Consumo marcado: 0 W
+                    </div>
+                </div>
+
+                <!-- Grade de Aparelhos Reais da Casa -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <!-- 1. Ar-Condicionado TCL com seletor de temperatura -->
+                    <div id="card-ac-tcl" class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 transition">
+                        <button type="button" onclick="toggleHomeAppliance('ac_tcl')" class="flex items-center gap-2.5 text-left min-w-0 flex-1">
+                            <span id="check-ac_tcl" class="w-5 h-5 rounded-md border border-slate-600 flex items-center justify-center text-xs shrink-0"></span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-white truncate">Ar TCL Inverter</p>
+                                <p id="watts-ac_tcl" class="text-[10px] text-slate-400">~950 W (22°C)</p>
+                            </div>
+                        </button>
+                        <select id="tclTempSelect" onchange="updateTclTemperature(this.value)" title="Temperatura TCL" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold text-sky-300 focus:outline-none">
+                            <option value="20">20°C</option>
+                            <option value="21">21°C</option>
+                            <option value="22" selected>22°C</option>
+                            <option value="23">23°C</option>
+                            <option value="24">24°C (Eco)</option>
+                            <option value="25">25°C</option>
+                        </select>
+                    </div>
+
+                    <!-- 2. Máquina de Lavar Turbo 15kg -->
+                    <button type="button" onclick="toggleHomeAppliance('lavadora_15kg')" id="card-lavadora_15kg" class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 text-left transition">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span id="check-lavadora_15kg" class="w-5 h-5 rounded-md border border-slate-600 flex items-center justify-center text-xs shrink-0"></span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-white truncate">Lavadora Turbo 15kg</p>
+                                <p class="text-[10px] text-slate-400">Ciclo lavagem (~500 W)</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-semibold text-slate-400 shrink-0">500 W</span>
+                    </button>
+
+                    <!-- 3. Secadora Electrolux 11kg -->
+                    <button type="button" onclick="toggleHomeAppliance('secadora_11kg')" id="card-secadora_11kg" class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 text-left transition">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span id="check-secadora_11kg" class="w-5 h-5 rounded-md border border-slate-600 flex items-center justify-center text-xs shrink-0"></span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-white truncate">Secadora Electrolux 11kg</p>
+                                <p class="text-[10px] text-slate-400">Aquecimento (~2.100 W)</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-semibold text-slate-400 shrink-0">2.100 W</span>
+                    </button>
+
+                    <!-- 4. 2º Ar-Condicionado (Quarto 2) -->
+                    <button type="button" onclick="toggleHomeAppliance('ac_quarto2')" id="card-ac_quarto2" class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 text-left transition">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span id="check-ac_quarto2" class="w-5 h-5 rounded-md border border-slate-600 flex items-center justify-center text-xs shrink-0"></span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-white truncate">2º Ar-Condicionado (24°C)</p>
+                                <p class="text-[10px] text-slate-400">Modo Inverter (~800 W)</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-semibold text-slate-400 shrink-0">800 W</span>
+                    </button>
+
+                    <!-- 5. Air Fryer / Micro-ondas -->
+                    <button type="button" onclick="toggleHomeAppliance('air_fryer')" id="card-air_fryer" class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 text-left transition">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span id="check-air_fryer" class="w-5 h-5 rounded-md border border-slate-600 flex items-center justify-center text-xs shrink-0"></span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-white truncate">Air Fryer / Micro-ondas</p>
+                                <p class="text-[10px] text-slate-400">Uso rápido (~1.400 W)</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-semibold text-slate-400 shrink-0">1.400 W</span>
+                    </button>
+
+                    <!-- 6. Chuveiro Elétrico -->
+                    <button type="button" onclick="toggleHomeAppliance('chuveiro')" id="card-chuveiro" class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 text-left transition">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span id="check-chuveiro" class="w-5 h-5 rounded-md border border-slate-600 flex items-center justify-center text-xs shrink-0"></span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-white truncate">Chuveiro Elétrico</p>
+                                <p class="text-[10px] text-slate-400">Banho quente (~4.500 W)</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-semibold text-slate-400 shrink-0">4.500 W</span>
+                    </button>
+                </div>
+
+                <!-- Resultado do Balanço em Tempo Real (Placas vs Aparelhos Marcados) -->
+                <div id="liveLoadBalanceBox" class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 flex items-center justify-between gap-3">
+                    <span id="liveLoadBalanceText">Marque acima o que está ligado agora para ver se o sol cobre ou quanto custa na RGE.</span>
+                    <span id="liveLoadHourlyCost" class="font-extrabold text-emerald-400 shrink-0">R$ 0,00/h</span>
+                </div>
+            </div>
+
             <div class="grid grid-cols-3 gap-3 pt-4 border-t border-white/10 text-center">
                 <div class="flex flex-col items-center">
                     <div class="w-11 h-11 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-400 flex items-center justify-center mb-1.5">
@@ -862,6 +968,11 @@
         let hourlyFinanceChart = null;
         let panelComparisonChart = null;
         let selectedExtraWatts = 450;
+        let latestSolarWatts = 0;
+
+        // Estado salvo dos aparelhos que o Sandro marca como ligados agora
+        let activeAppliances = JSON.parse(localStorage.getItem('sandro_active_appliances') || '{"ac_tcl":false,"lavadora_15kg":false,"secadora_11kg":false,"ac_quarto2":false,"air_fryer":false,"chuveiro":false}');
+        let tclTempDegrees = parseInt(localStorage.getItem('sandro_tcl_temp') || '22', 10);
 
         let appState = {
             supabaseUrl: localStorage.getItem('growatt_sb_url') || 'https://zofxaqxadzhkyrczhcab.supabase.co',
@@ -1463,8 +1574,10 @@
             document.getElementById('currentPowerKw').textContent = `${powerKw.toFixed(2)} kW`;
             document.getElementById('flowPowerLabel').textContent = `${powerWatts} W (${powerKw.toFixed(2)} kW)`;
 
-            // Atualiza Semáforo Inteligente de Uso de Aparelhos (Secadora / Air Fryer)
+            // Atualiza Semáforo Inteligente e Balanço dos Aparelhos Marcados
+            latestSolarWatts = powerWatts;
             updateApplianceSemaphore(powerWatts);
+            renderActiveAppliancesBalance();
             
             const pct = Math.round((powerKw / appState.maxCapacityKw) * 100);
             document.getElementById('efficiencyBadge').textContent = `${pct}% carga`;
@@ -1538,6 +1651,111 @@
                 text.textContent = 'Evite ligar a Secadora agora — puxa direto da RGE na tarifa cheia!';
                 cost.className = 'text-sm font-extrabold text-rose-400';
                 cost.textContent = 'R$ 1,22/kWh';
+            }
+        }
+
+        function getTclWattsForTemp(temp) {
+            const map = { 20: 1150, 21: 1050, 22: 950, 23: 860, 24: 760, 25: 680 };
+            return map[temp] || 950;
+        }
+
+        function toggleHomeAppliance(key) {
+            activeAppliances[key] = !activeAppliances[key];
+            localStorage.setItem('sandro_active_appliances', JSON.stringify(activeAppliances));
+            renderActiveAppliancesBalance();
+        }
+
+        function updateTclTemperature(val) {
+            tclTempDegrees = parseInt(val, 10) || 22;
+            localStorage.setItem('sandro_tcl_temp', String(tclTempDegrees));
+            activeAppliances.ac_tcl = true;
+            localStorage.setItem('sandro_active_appliances', JSON.stringify(activeAppliances));
+            renderActiveAppliancesBalance();
+        }
+
+        function renderActiveAppliancesBalance() {
+            const tclWatts = getTclWattsForTemp(tclTempDegrees);
+            const tclSelect = document.getElementById('tclTempSelect');
+            if (tclSelect) tclSelect.value = String(tclTempDegrees);
+            const tclLabel = document.getElementById('watts-ac_tcl');
+            if (tclLabel) tclLabel.textContent = `~${tclWatts} W (${tclTempDegrees}°C)`;
+
+            const weights = {
+                ac_tcl: tclWatts,
+                lavadora_15kg: 500,
+                secadora_11kg: 2100,
+                ac_quarto2: 800,
+                air_fryer: 1400,
+                chuveiro: 4500
+            };
+
+            let totalApplianceWatts = 0;
+            let activeNames = [];
+            const labelsMap = {
+                ac_tcl: `Ar TCL (${tclTempDegrees}°C)`,
+                lavadora_15kg: 'Lavadora Turbo 15kg',
+                secadora_11kg: 'Secadora Electrolux 11kg',
+                ac_quarto2: '2º Ar-Condicionado',
+                air_fryer: 'Air Fryer',
+                chuveiro: 'Chuveiro'
+            };
+
+            Object.keys(weights).forEach(key => {
+                const isOn = !!activeAppliances[key];
+                const card = document.getElementById(`card-${key}`);
+                const check = document.getElementById(`check-${key}`);
+                if (!card || !check) return;
+
+                if (isOn) {
+                    totalApplianceWatts += weights[key];
+                    activeNames.push(labelsMap[key]);
+                    card.classList.add('border-sky-500/60', 'bg-sky-950/35');
+                    card.classList.remove('border-slate-800', 'bg-slate-900/90');
+                    check.className = 'w-5 h-5 rounded-md bg-sky-500 text-slate-950 font-bold flex items-center justify-center text-xs shrink-0';
+                    check.innerHTML = '<i class="ph-bold ph-check"></i>';
+                } else {
+                    card.classList.remove('border-sky-500/60', 'bg-sky-950/35');
+                    card.classList.add('border-slate-800', 'bg-slate-900/90');
+                    check.className = 'w-5 h-5 rounded-md border border-slate-600 flex items-center justify-center text-xs shrink-0';
+                    check.innerHTML = '';
+                }
+            });
+
+            // Soma ~220 W de base da casa (geladeira + roteador + stand-by)
+            const baseHouseWatts = 220;
+            const totalHouseDemand = totalApplianceWatts > 0 ? totalApplianceWatts + baseHouseWatts : 0;
+
+            const badge = document.getElementById('activeLoadSummaryBadge');
+            const box = document.getElementById('liveLoadBalanceBox');
+            const textEl = document.getElementById('liveLoadBalanceText');
+            const costEl = document.getElementById('liveLoadHourlyCost');
+
+            if (totalApplianceWatts === 0) {
+                badge.textContent = 'Nenhum aparelho marcado';
+                badge.className = 'px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-400';
+                box.className = 'p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 flex items-center justify-between gap-3';
+                textEl.textContent = 'Marque acima o que está ligado agora (ex: Ar TCL 22°C, Lavadora 15kg, Secadora 11kg).';
+                costEl.className = 'font-extrabold text-emerald-400 shrink-0';
+                costEl.textContent = 'R$ 0,00/h';
+                return;
+            }
+
+            badge.textContent = `Ligados: ${totalApplianceWatts.toLocaleString('pt-BR')} W`;
+            badge.className = 'px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-[11px] font-bold text-sky-300';
+
+            const gridDeficitWatts = Math.max(0, totalHouseDemand - latestSolarWatts);
+            const hourlyCostRge = (gridDeficitWatts / 1000) * 1.2156;
+
+            if (gridDeficitWatts === 0) {
+                box.className = 'p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/40 text-xs text-emerald-200 flex items-center justify-between gap-3';
+                textEl.innerHTML = `<strong>100% Coberto pelo Sol!</strong> Suas placas (${latestSolarWatts} W) seguram ${activeNames.join(' + ')} de graça.`;
+                costEl.className = 'font-extrabold text-emerald-400 shrink-0';
+                costEl.textContent = 'R$ 0,00/h';
+            } else {
+                box.className = 'p-3 rounded-xl bg-amber-950/45 border border-amber-500/35 text-xs text-amber-100 flex items-center justify-between gap-3';
+                textEl.innerHTML = `Usando <strong>${activeNames.join(' + ')}</strong>: placas cobrem ${Math.min(latestSolarWatts, totalHouseDemand)} W e puxam <strong>${gridDeficitWatts.toLocaleString('pt-BR')} W</strong> da RGE.`;
+                costEl.className = 'font-extrabold text-amber-400 shrink-0';
+                costEl.textContent = `R$ ${hourlyCostRge.toFixed(2).replace('.', ',')}/h`;
             }
         }
 
@@ -1636,6 +1854,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             fetchLocalWeather();
             updatePanelCleaningStatus();
+            renderActiveAppliancesBalance();
             document.getElementById('supabaseUrl').value = appState.supabaseUrl;
             if (appState.supabaseUrl && appState.supabaseKey) {
                 document.getElementById('supabaseKey').value = appState.supabaseKey;
