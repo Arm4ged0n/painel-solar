@@ -192,7 +192,7 @@
                 </div>
             </div>
 
-            <!-- Semáforo Inteligente de Uso de Aparelhos (Secadora / Air Fryer / Ar) -->
+            <!-- Semáforo Inteligente de Uso de Aparelhos -->
             <div id="applianceSemaphoreCard" class="mb-4 p-3.5 rounded-2xl bg-slate-950/75 border border-slate-700/80 flex items-center justify-between gap-3 transition-all duration-500">
                 <div class="flex items-center gap-3 min-w-0">
                     <div id="semaphoreIconBox" class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
@@ -213,112 +213,6 @@
                 <div class="text-right shrink-0 hidden sm:block">
                     <p class="text-[10px] text-slate-400">Custo Agora</p>
                     <p id="semaphoreCost" class="text-sm font-extrabold text-amber-400">R$ 0,00/kWh</p>
-                </div>
-            </div>
-
-            <!-- Painel Interativo: O que estou usando agora na casa -->
-            <div class="mb-4 p-4 rounded-2xl bg-slate-950/75 border border-slate-800 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center">
-                            <i class="ph-fill ph-toggle-right text-base"></i>
-                        </span>
-                        <div>
-                            <h3 class="text-xs font-bold text-white">O que estou usando agora?</h3>
-                            <p class="text-[10px] text-slate-400">Toque para marcar e calcular o saldo com suas 5 placas</p>
-                        </div>
-                    </div>
-                    <div id="activeLoadSummaryBadge" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-300">
-                        Consumo marcado: 0 W
-                    </div>
-                </div>
-
-                <!-- Grade de Aparelhos Reais da Casa -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <!-- 1. Ar-Condicionado TCL com seletor de temperatura -->
-                    <div id="card-ac_tcl" onclick="toggleHomeAppliance('ac_tcl')" role="button" tabindex="0" class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 transition cursor-pointer select-none">
-                        <div class="flex items-center gap-2.5 text-left min-w-0 flex-1">
-                            <span id="check-ac_tcl" class="w-5 h-5 rounded-md border border-slate-600 flex items-center justify-center text-xs shrink-0"></span>
-                            <div class="min-w-0">
-                                <p class="text-xs font-bold text-white truncate">Ar TCL Inverter</p>
-                                <p id="watts-ac_tcl" class="text-[10px] text-slate-400">~950 W (22°C)</p>
-                            </div>
-                        </div>
-                        <select id="tclTempSelect" onclick="event.stopPropagation()" onchange="updateTclTemperature(this.value)" title="Temperatura TCL" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-sky-300 focus:outline-none shrink-0">
-                            <option value="20">20°C</option>
-                            <option value="21">21°C</option>
-                            <option value="22" selected>22°C</option>
-                            <option value="23">23°C</option>
-                            <option value="24">24°C (Eco)</option>
-                            <option value="25">25°C</option>
-                        </select>
-                    </div>
-
-                    <!-- 2. Máquina de Lavar Turbo 15kg -->
-                    <button type="button" onclick="toggleHomeAppliance('lavadora_15kg')" id="card-lavadora_15kg" class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 text-left transition">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span id="check-lavadora_15kg" class="w-5 h-5 rounded-md border border-slate-600 flex items-center justify-center text-xs shrink-0"></span>
-                            <div class="min-w-0">
-                                <p class="text-xs font-bold text-white truncate">Lavadora Turbo 15kg</p>
-                                <p class="text-[10px] text-slate-400">Ciclo lavagem (~500 W)</p>
-                            </div>
-                        </div>
-                        <span class="text-[10px] font-semibold text-slate-400 shrink-0">500 W</span>
-                    </button>
-
-                    <!-- 3. Secadora Electrolux 11kg -->
-                    <button type="button" onclick="toggleHomeAppliance('secadora_11kg')" id="card-secadora_11kg" class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 text-left transition">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span id="check-secadora_11kg" class="w-5 h-5 rounded-md border border-slate-600 flex items-center justify-center text-xs shrink-0"></span>
-                            <div class="min-w-0">
-                                <p class="text-xs font-bold text-white truncate">Secadora Electrolux 11kg</p>
-                                <p class="text-[10px] text-slate-400">Aquecimento (~2.100 W)</p>
-                            </div>
-                        </div>
-                        <span class="text-[10px] font-semibold text-slate-400 shrink-0">2.100 W</span>
-                    </button>
-
-                    <!-- 4. 2º Ar-Condicionado (Quarto 2) -->
-                    <button type="button" onclick="toggleHomeAppliance('ac_quarto2')" id="card-ac_quarto2" class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 text-left transition">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span id="check-ac_quarto2" class="w-5 h-5 rounded-md border border-slate-600 flex items-center justify-center text-xs shrink-0"></span>
-                            <div class="min-w-0">
-                                <p class="text-xs font-bold text-white truncate">2º Ar-Condicionado (24°C)</p>
-                                <p class="text-[10px] text-slate-400">Modo Inverter (~800 W)</p>
-                            </div>
-                        </div>
-                        <span class="text-[10px] font-semibold text-slate-400 shrink-0">800 W</span>
-                    </button>
-
-                    <!-- 5. Air Fryer / Micro-ondas -->
-                    <button type="button" onclick="toggleHomeAppliance('air_fryer')" id="card-air_fryer" class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 text-left transition">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span id="check-air_fryer" class="w-5 h-5 rounded-md border border-slate-600 flex items-center justify-center text-xs shrink-0"></span>
-                            <div class="min-w-0">
-                                <p class="text-xs font-bold text-white truncate">Air Fryer / Micro-ondas</p>
-                                <p class="text-[10px] text-slate-400">Uso rápido (~1.400 W)</p>
-                            </div>
-                        </div>
-                        <span class="text-[10px] font-semibold text-slate-400 shrink-0">1.400 W</span>
-                    </button>
-
-                    <!-- 6. Chuveiro Elétrico -->
-                    <button type="button" onclick="toggleHomeAppliance('chuveiro')" id="card-chuveiro" class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 text-left transition">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span id="check-chuveiro" class="w-5 h-5 rounded-md border border-slate-600 flex items-center justify-center text-xs shrink-0"></span>
-                            <div class="min-w-0">
-                                <p class="text-xs font-bold text-white truncate">Chuveiro Elétrico</p>
-                                <p class="text-[10px] text-slate-400">Banho quente (~4.500 W)</p>
-                            </div>
-                        </div>
-                        <span class="text-[10px] font-semibold text-slate-400 shrink-0">4.500 W</span>
-                    </button>
-                </div>
-
-                <!-- Resultado do Balanço em Tempo Real (Placas vs Aparelhos Marcados) -->
-                <div id="liveLoadBalanceBox" class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 flex items-center justify-between gap-3">
-                    <span id="liveLoadBalanceText">Marque acima o que está ligado agora para ver se o sol cobre ou quanto custa na RGE.</span>
-                    <span id="liveLoadHourlyCost" class="font-extrabold text-emerald-400 shrink-0">R$ 0,00/h</span>
                 </div>
             </div>
 
@@ -649,8 +543,8 @@
                             <i class="ph-fill ph-piggy-bank text-lg"></i>
                         </span>
                     </div>
-                    <p class="text-3xl font-extrabold text-emerald-400 mt-2">R$ 298,40</p>
-                    <p class="text-[11px] text-slate-400 mt-1.5">Sem placas sua conta seria <strong class="text-slate-200">R$ 554,19</strong></p>
+                    <p class="text-3xl font-extrabold text-emerald-400 mt-2">R$ 354,21</p>
+                    <p class="text-[11px] text-slate-400 mt-1.5">Sem placas sua conta seria <strong class="text-slate-200">R$ 610,00</strong></p>
                 </div>
 
                 <div class="glass-card rounded-3xl p-5 border-l-4 border-l-amber-500">
@@ -660,8 +554,8 @@
                             <i class="ph-fill ph-clock-countdown text-lg"></i>
                         </span>
                     </div>
-                    <p class="text-2xl font-extrabold text-amber-400 mt-2">18h às 22h</p>
-                    <p class="text-[11px] text-slate-400 mt-1.5">Secadora + Chuveiro fora do sol (R$ 1,21/kWh)</p>
+                    <p class="text-2xl font-extrabold text-amber-400 mt-2">18h às 23h</p>
+                    <p class="text-[11px] text-slate-400 mt-1.5">Chuveiro + 2 Ares + Secadora (R$ 1,22/kWh)</p>
                 </div>
             </div>
 
@@ -673,10 +567,10 @@
                             <i class="ph-fill ph-chart-bar text-sky-400"></i>
                             <span>Histórico Real da Sua Fatura RGE (13 Meses)</span>
                         </h2>
-                        <p class="text-xs text-slate-400 mt-0.5">Média anterior: <strong class="text-slate-200">277 kWh/mês</strong> • Nov/26 com secadora: <strong class="text-rose-400">336 kWh (+59 kWh)</strong></p>
+                        <p class="text-xs text-slate-400 mt-0.5">Média anterior: <strong class="text-slate-200">277 kWh/mês</strong> • Nov/26 com uso completo: <strong class="text-rose-400">336 kWh</strong></p>
                     </div>
                     <span class="px-3 py-1 rounded-xl text-[11px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/20">
-                        Impacto Secadora: ~60 a 75 kWh/mês
+                        Consumo Mensal Puxado (kWh)
                     </span>
                 </div>
                 <div class="relative h-60 w-full">
@@ -695,8 +589,8 @@
                         <p class="text-xs text-slate-400 mt-0.5">Pico das 5 placas (2,25 kWp) = ~1.850 W ao meio-dia</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button onclick="toggleDryerScenario('noite')" id="btn-dryer-noite" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-rose-500 text-white transition">Secadora à Noite (Atual)</button>
-                        <button onclick="toggleDryerScenario('sol')" id="btn-dryer-sol" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white transition">Secadora às 13h (Ideal)</button>
+                        <button onclick="toggleDryerScenario('noite')" id="btn-dryer-noite" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-rose-500 text-white transition">Rotina Atual (18h–23h)</button>
+                        <button onclick="toggleDryerScenario('sol')" id="btn-dryer-sol" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white transition">Máquinas c/ Timer 12h</button>
                     </div>
                 </div>
                 <div class="relative h-60 w-full">
@@ -704,7 +598,7 @@
                 </div>
                 <div id="dryerScenarioTip" class="mt-3 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-200 flex items-center gap-2.5">
                     <i class="ph-fill ph-warning-circle text-rose-400 text-lg shrink-0"></i>
-                    <span>Usando a secadora entre <strong>18h e 21h</strong>, você puxa 100% da RGE a R$ 1,21/kWh. Toque em <strong>"Secadora às 13h"</strong> para ver o quanto as 5 placas já seguram sozinhas!</span>
+                    <span>Entre <strong>18h e 23h</strong> (quando todos chegam do trabalho e escola) concentra-se o uso de chuveiro, secadora e ares-condicionados.</span>
                 </div>
             </section>
 
@@ -749,37 +643,37 @@
                                 <strong id="simCreditGap" class="text-amber-300">Faltam ~136 kWh/mês</strong>
                             </div>
                             <div class="flex justify-between py-2">
-                                <span class="text-slate-300 font-semibold">Nova Fatura Estimada:</span>
+                                <span class="text-slate-300 font-semibold">Nova Fatura Média Estimada:</span>
                                 <strong id="simNewBill" class="text-lg font-extrabold text-amber-400">R$ 199,79</strong>
                             </div>
                         </div>
                     </div>
 
                     <div id="simTechnicalNote" class="mt-4 p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-emerald-200 leading-relaxed">
-                        <strong>Cobre a Secadora!</strong> O seu histórico mostra que a secadora aumentou seu consumo em <strong>~59 kWh/mês</strong>. Com +1 placa de 450W (+50 kWh) ou 550W (+61 kWh), você neutraliza o gasto da secadora sem trocar o inversor!
+                        <strong>Payback em ~21 meses!</strong> Mantendo exatamente o seu uso atual da casa (4 pessoas + 2 ares + secadora), +1 placa de 450W abate <strong>R$ 56/mês</strong> na média mensal da RGE sem trocar o inversor!
                     </div>
                 </section>
 
                 <section class="lg:col-span-7 glass-card rounded-3xl p-5 flex flex-col justify-between">
                     <div>
-                        <h2 class="text-base font-bold text-white">Quanto Você Vai Pagar na RGE (R$ / mês)</h2>
-                        <p class="text-xs text-slate-400 mt-0.5">Comparando hoje vs. +1 placa vs. +1 placa + secadora às 13h</p>
+                        <h2 class="text-base font-bold text-white">Média Mensal a Pagar na RGE (R$ / mês)</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Mantendo o uso completo da sua casa (4 pessoas, 2 ares, secadora, chuveiro)</p>
                     </div>
                     <div class="relative h-64 w-full my-3">
                         <canvas id="panelComparisonChart"></canvas>
                     </div>
                     <div class="grid grid-cols-3 gap-2 text-center pt-3 border-t border-slate-800/80 text-xs">
                         <div class="bg-slate-950/60 p-2.5 rounded-xl">
-                            <p class="text-[10px] text-slate-400">Hoje (5 placas)</p>
+                            <p class="text-[10px] text-slate-400">Média Hoje (5 placas)</p>
                             <p class="font-bold text-rose-400">R$ 255,79</p>
                         </div>
                         <div class="bg-slate-950/60 p-2.5 rounded-xl border border-amber-500/30">
-                            <p class="text-[10px] text-slate-400">+1 Placa (Noite)</p>
+                            <p class="text-[10px] text-slate-400">Média c/ +1 Placa</p>
                             <p id="simFooterBill" class="font-bold text-amber-400">R$ 199,79</p>
                         </div>
                         <div class="bg-slate-950/60 p-2.5 rounded-xl border border-emerald-500/30">
-                            <p class="text-[10px] text-slate-400">+1 Placa + Sol 13h</p>
-                            <p id="simFooterIdealBill" class="font-bold text-emerald-400">R$ 124,79</p>
+                            <p class="text-[10px] text-slate-400">Média Anual (c/ Meia-Estação)</p>
+                            <p id="simFooterIdealBill" class="font-bold text-emerald-400">R$ 145,00</p>
                         </div>
                     </div>
                 </section>
@@ -841,7 +735,7 @@
             <form onsubmit="saveRgeMeterReading(event)" class="space-y-3.5">
                 <div>
                     <label class="block text-xs font-medium text-slate-300 mb-1">Leitura Atual no Visor RGE — Consumo (03)</label>
-                    <input type="number" id="inputRgeConsRead" placeholder="Ex: 12363 (deixe vazio para usar média)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
+                    <input type="number" id="inputRgeConsRead" placeholder="Ex: 12404 (deixe vazio para usar média)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
                     <p class="text-[10px] text-slate-400 mt-1">Número que aparece no relógio da rua para energia consumida.</p>
                 </div>
 
@@ -968,11 +862,6 @@
         let hourlyFinanceChart = null;
         let panelComparisonChart = null;
         let selectedExtraWatts = 450;
-        let latestSolarWatts = 0;
-
-        // Estado salvo dos aparelhos que o Sandro marca como ligados agora
-        let activeAppliances = JSON.parse(localStorage.getItem('sandro_active_appliances') || '{"ac_tcl":false,"lavadora_15kg":false,"secadora_11kg":false,"ac_quarto2":false,"air_fryer":false,"chuveiro":false}');
-        let tclTempDegrees = parseInt(localStorage.getItem('sandro_tcl_temp') || '22', 10);
 
         let appState = {
             supabaseUrl: localStorage.getItem('growatt_sb_url') || 'https://zofxaqxadzhkyrczhcab.supabase.co',
@@ -1199,8 +1088,8 @@
                                 tension: 0.4
                             },
                             {
-                                label: 'Consumo Casa + Secadora (W)',
-                                data: [260, 220, 210, 330, 490, 580, 820, 680, 610, 790, 2550, 2300, 920],
+                                label: 'Consumo Casa (W)',
+                                data: [950, 900, 850, 420, 320, 340, 380, 360, 350, 790, 2650, 2450, 1750],
                                 borderColor: '#f43f5e',
                                 backgroundColor: 'rgba(244, 63, 94, 0.18)',
                                 borderWidth: 2.5,
@@ -1232,10 +1121,10 @@
                 panelComparisonChart = new Chart(pCtx, {
                     type: 'bar',
                     data: {
-                        labels: ['Sem Solar', 'Hoje (5 placas)', '+1 Placa (Noite)', '+1 Placa + Sol 13h'],
+                        labels: ['Sem Solar', 'Hoje (5 Placas)', 'Com +1 Placa (6)', 'Média Anual (6 Placas)'],
                         datasets: [{
-                            label: 'Fatura Mensal RGE (R$)',
-                            data: [554.19, 255.79, 199.79, 124.79],
+                            label: 'Média Mensal RGE (R$)',
+                            data: [610.00, 255.79, 199.79, 145.00],
                             backgroundColor: ['#64748b', '#f43f5e', '#f59e0b', '#10b981'],
                             borderRadius: 10
                         }]
@@ -1243,7 +1132,14 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { legend: { display: false } },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => ` Média mensal: R$ ${ctx.parsed.y.toFixed(2).replace('.', ',')}`
+                                }
+                            }
+                        },
                         scales: {
                             x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } },
                             y: {
@@ -1265,15 +1161,15 @@
             if (mode === 'noite') {
                 btnNoite.className = 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-rose-500 text-white transition';
                 btnSol.className = 'px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white transition';
-                hourlyFinanceChart.data.datasets[1].data = [260, 220, 210, 330, 490, 580, 820, 680, 610, 790, 2550, 2300, 920];
+                hourlyFinanceChart.data.datasets[1].data = [950, 900, 850, 420, 320, 340, 380, 360, 350, 790, 2650, 2450, 1750];
                 tip.className = 'mt-3 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-200 flex items-center gap-2.5';
-                tip.innerHTML = `<i class="ph-fill ph-warning-circle text-rose-400 text-lg shrink-0"></i><span>Usando a secadora entre <strong>18h e 21h</strong>, você puxa 100% da RGE a R$ 1,21/kWh. Toque em <strong>"Secadora às 13h"</strong> para ver o quanto as 5 placas já seguram sozinhas!</span>`;
+                tip.innerHTML = `<i class="ph-fill ph-warning-circle text-rose-400 text-lg shrink-0"></i><span>Entre <strong>18h e 23h</strong> (quando todos chegam do trabalho e escola) concentra-se o uso de chuveiro, secadora e ares-condicionados.</span>`;
             } else {
                 btnSol.className = 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-500 text-slate-950 transition';
                 btnNoite.className = 'px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white transition';
-                hourlyFinanceChart.data.datasets[1].data = [260, 220, 210, 330, 490, 580, 2050, 2150, 610, 790, 880, 740, 450];
+                hourlyFinanceChart.data.datasets[1].data = [950, 900, 850, 420, 320, 340, 1950, 1850, 350, 790, 1450, 1300, 1750];
                 tip.className = 'mt-3 p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-200 flex items-center gap-2.5';
-                tip.innerHTML = `<i class="ph-fill ph-check-circle text-emerald-400 text-lg shrink-0"></i><span><strong>Às 13h00:</strong> Suas 5 placas (ou 6 com a nova) cobrem quase toda a potência da secadora na hora, economizando cerca de <strong>R$ 75/mês</strong> direto na fatura!</span>`;
+                tip.innerHTML = `<i class="ph-fill ph-check-circle text-emerald-400 text-lg shrink-0"></i><span><strong>Com Timer às 12h00:</strong> A lavadora e a secadora rodam sozinhas no pico do sol enquanto vocês estão fora, economizando ~R$ 75/mês!</span>`;
             }
             hourlyFinanceChart.update();
         }
@@ -1295,7 +1191,7 @@
             const extraSavings = extraKwh * 1.12;
             const currentBill = 255.79;
             const newBill = currentBill - extraSavings;
-            const idealBill = Math.max(46.80, newBill - 75.00);
+            const annualAvgBill = watts === 0 ? 195.00 : (watts === 450 ? 145.00 : 134.00);
             const moduleCost = watts === 450 ? 1200 : (watts === 550 ? 1350 : 0);
             const paybackMonths = extraSavings > 0 ? Math.round(moduleCost / extraSavings) : 0;
             const creditGapKwh = Math.max(0, 186 - extraKwh);
@@ -1307,20 +1203,20 @@
             document.getElementById('simCreditGap').textContent = creditGapKwh > 0 ? `Faltam ~${creditGapKwh} kWh/mês` : 'Gera créditos RGE!';
             document.getElementById('simNewBill').textContent = `R$ ${newBill.toFixed(2).replace('.', ',')}`;
             document.getElementById('simFooterBill').textContent = `R$ ${newBill.toFixed(2).replace('.', ',')}`;
-            document.getElementById('simFooterIdealBill').textContent = `R$ ${idealBill.toFixed(2).replace('.', ',')}`;
+            document.getElementById('simFooterIdealBill').textContent = `R$ ${annualAvgBill.toFixed(2).replace('.', ',')}`;
 
             const note = document.getElementById('simTechnicalNote');
             if (watts === 0) {
-                note.innerHTML = `<strong>Cenário Hoje:</strong> Você tem 5 placas de 450W (2,25 kWp). Com 4 pessoas + 2 ares à noite + secadora, faltam ~186 kWh/mês para zerar e acumular créditos.`;
+                note.innerHTML = `<strong>Média Hoje (5 placas):</strong> Mantendo o uso completo da sua casa (4 pessoas + 2 ares + secadora + chuveiro), sua fatura média no verão fica em torno de <strong>R$ 255,79/mês</strong> (e ~R$ 195/mês na média anual).`;
             } else if (watts === 450) {
-                note.innerHTML = `<strong>Payback em ~21 meses!</strong> Com +1 placa de 450W (~R$ 1.200), você economiza <strong>R$ 56/mês</strong> e neutraliza o gasto da secadora sem trocar seu inversor de 3 kVA!`;
+                note.innerHTML = `<strong>Payback em ~21 meses!</strong> Mantendo exatamente o seu uso atual da casa, +1 placa de 450W abate <strong>R$ 56,00/mês</strong> todo mês (baixando a média para <strong>R$ 199,79</strong> no verão e <strong>R$ 145,00</strong> na média anual).`;
             } else {
-                note.innerHTML = `<strong>Máximo na Vaga!</strong> Uma placa de 550W gera <strong>+61 kWh/mês</strong> (-R$ 68/mês), se paga em ~20 meses e deixa sua família muito perto de gerar créditos nos meses mais frescos!`;
+                note.innerHTML = `<strong>Máximo na Vaga!</strong> Uma placa de 550W abate <strong>R$ 68,32/mês</strong> mantendo todo o conforto da família — sua média cai para <strong>R$ 187,47</strong> no verão e <strong>R$ 134,00</strong> na média do ano!`;
             }
 
             if (panelComparisonChart) {
                 panelComparisonChart.data.datasets[0].data[2] = Number(newBill.toFixed(2));
-                panelComparisonChart.data.datasets[0].data[3] = Number(idealBill.toFixed(2));
+                panelComparisonChart.data.datasets[0].data[3] = Number(annualAvgBill.toFixed(2));
                 panelComparisonChart.update();
             }
         }
@@ -1571,10 +1467,7 @@
             document.getElementById('currentPowerKw').textContent = `${powerKw.toFixed(2)} kW`;
             document.getElementById('flowPowerLabel').textContent = `${powerWatts} W (${powerKw.toFixed(2)} kW)`;
 
-            // Atualiza Semáforo Inteligente e Balanço dos Aparelhos Marcados
-            latestSolarWatts = powerWatts;
             updateApplianceSemaphore(powerWatts);
-            renderActiveAppliancesBalance();
             
             const pct = Math.round((powerKw / appState.maxCapacityKw) * 100);
             document.getElementById('efficiencyBadge').textContent = `${pct}% carga`;
@@ -1647,110 +1540,6 @@
                 text.textContent = 'Evite ligar a Secadora agora — puxa direto da RGE na tarifa cheia!';
                 cost.className = 'text-sm font-extrabold text-rose-400';
                 cost.textContent = 'R$ 1,22/kWh';
-            }
-        }
-
-        function getTclWattsForTemp(temp) {
-            const map = { 20: 1150, 21: 1050, 22: 950, 23: 860, 24: 760, 25: 680 };
-            return map[temp] || 950;
-        }
-
-        function toggleHomeAppliance(key) {
-            activeAppliances[key] = !activeAppliances[key];
-            localStorage.setItem('sandro_active_appliances', JSON.stringify(activeAppliances));
-            renderActiveAppliancesBalance();
-        }
-
-        function updateTclTemperature(val) {
-            tclTempDegrees = parseInt(val, 10) || 22;
-            localStorage.setItem('sandro_tcl_temp', String(tclTempDegrees));
-            activeAppliances.ac_tcl = true;
-            localStorage.setItem('sandro_active_appliances', JSON.stringify(activeAppliances));
-            renderActiveAppliancesBalance();
-        }
-
-        function renderActiveAppliancesBalance() {
-            const tclWatts = getTclWattsForTemp(tclTempDegrees);
-            const tclSelect = document.getElementById('tclTempSelect');
-            if (tclSelect) tclSelect.value = String(tclTempDegrees);
-            const tclLabel = document.getElementById('watts-ac_tcl');
-            if (tclLabel) tclLabel.textContent = `~${tclWatts} W (${tclTempDegrees}°C)`;
-
-            const weights = {
-                ac_tcl: tclWatts,
-                lavadora_15kg: 500,
-                secadora_11kg: 2100,
-                ac_quarto2: 800,
-                air_fryer: 1400,
-                chuveiro: 4500
-            };
-
-            let totalApplianceWatts = 0;
-            let activeNames = [];
-            const labelsMap = {
-                ac_tcl: `Ar TCL (${tclTempDegrees}°C)`,
-                lavadora_15kg: 'Lavadora Turbo 15kg',
-                secadora_11kg: 'Secadora Electrolux 11kg',
-                ac_quarto2: '2º Ar-Condicionado',
-                air_fryer: 'Air Fryer',
-                chuveiro: 'Chuveiro'
-            };
-
-            Object.keys(weights).forEach(key => {
-                const isOn = !!activeAppliances[key];
-                const card = document.getElementById(`card-${key}`);
-                const check = document.getElementById(`check-${key}`);
-                if (!card || !check) return;
-
-                if (isOn) {
-                    totalApplianceWatts += weights[key];
-                    activeNames.push(labelsMap[key]);
-                    card.classList.add('border-sky-500/60', 'bg-sky-950/35');
-                    card.classList.remove('border-slate-800', 'bg-slate-900/90');
-                    check.className = 'w-5 h-5 rounded-md bg-sky-500 text-slate-950 font-bold flex items-center justify-center text-xs shrink-0';
-                    check.innerHTML = '<i class="ph-bold ph-check"></i>';
-                } else {
-                    card.classList.remove('border-sky-500/60', 'bg-sky-950/35');
-                    card.classList.add('border-slate-800', 'bg-slate-900/90');
-                    check.className = 'w-5 h-5 rounded-md border border-slate-600 flex items-center justify-center text-xs shrink-0';
-                    check.innerHTML = '';
-                }
-            });
-
-            const baseHouseWatts = 220;
-            const totalHouseDemand = totalApplianceWatts > 0 ? totalApplianceWatts + baseHouseWatts : 0;
-
-            const badge = document.getElementById('activeLoadSummaryBadge');
-            const box = document.getElementById('liveLoadBalanceBox');
-            const textEl = document.getElementById('liveLoadBalanceText');
-            const costEl = document.getElementById('liveLoadHourlyCost');
-
-            if (totalApplianceWatts === 0) {
-                badge.textContent = 'Nenhum aparelho marcado';
-                badge.className = 'px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-400';
-                box.className = 'p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 flex items-center justify-between gap-3';
-                textEl.textContent = 'Marque acima o que está ligado agora (ex: Ar TCL 22°C, Lavadora 15kg, Secadora 11kg).';
-                costEl.className = 'font-extrabold text-emerald-400 shrink-0';
-                costEl.textContent = 'R$ 0,00/h';
-                return;
-            }
-
-            badge.textContent = `Ligados: ${totalApplianceWatts.toLocaleString('pt-BR')} W`;
-            badge.className = 'px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-[11px] font-bold text-sky-300';
-
-            const gridDeficitWatts = Math.max(0, totalHouseDemand - latestSolarWatts);
-            const hourlyCostRge = (gridDeficitWatts / 1000) * 1.2156;
-
-            if (gridDeficitWatts === 0) {
-                box.className = 'p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/40 text-xs text-emerald-200 flex items-center justify-between gap-3';
-                textEl.innerHTML = `<strong>100% Coberto pelo Sol!</strong> Suas placas (${latestSolarWatts} W) seguram ${activeNames.join(' + ')} de graça.`;
-                costEl.className = 'font-extrabold text-emerald-400 shrink-0';
-                costEl.textContent = 'R$ 0,00/h';
-            } else {
-                box.className = 'p-3 rounded-xl bg-amber-950/45 border border-amber-500/35 text-xs text-amber-100 flex items-center justify-between gap-3';
-                textEl.innerHTML = `Usando <strong>${activeNames.join(' + ')}</strong>: placas cobrem ${Math.min(latestSolarWatts, totalHouseDemand)} W e puxam <strong>${gridDeficitWatts.toLocaleString('pt-BR')} W</strong> da RGE.`;
-                costEl.className = 'font-extrabold text-amber-400 shrink-0';
-                costEl.textContent = `R$ ${hourlyCostRge.toFixed(2).replace('.', ',')}/h`;
             }
         }
 
@@ -1848,7 +1637,6 @@
         window.addEventListener('DOMContentLoaded', () => {
             fetchLocalWeather();
             updatePanelCleaningStatus();
-            renderActiveAppliancesBalance();
             document.getElementById('supabaseUrl').value = appState.supabaseUrl;
             if (appState.supabaseUrl && appState.supabaseKey) {
                 document.getElementById('supabaseKey').value = appState.supabaseKey;
