@@ -192,6 +192,30 @@
                 </div>
             </div>
 
+            <!-- Semáforo Inteligente de Uso de Aparelhos (Secadora / Air Fryer / Ar) -->
+            <div id="applianceSemaphoreCard" class="mb-4 p-3.5 rounded-2xl bg-slate-950/75 border border-slate-700/80 flex items-center justify-between gap-3 transition-all duration-500">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="semaphoreIconBox" class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                        <i id="semaphoreIcon" class="ph-fill ph-t-shirt text-xl"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span id="semaphoreBadge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300">
+                                Analisando Sol
+                            </span>
+                            <span class="text-[11px] text-slate-400 truncate">Guia Secadora & Air Fryer</span>
+                        </div>
+                        <p id="semaphoreText" class="text-xs font-semibold text-slate-200 mt-1 leading-snug">
+                            Verificando potência instantânea das 5 placas...
+                        </p>
+                    </div>
+                </div>
+                <div class="text-right shrink-0 hidden sm:block">
+                    <p class="text-[10px] text-slate-400">Custo Agora</p>
+                    <p id="semaphoreCost" class="text-sm font-extrabold text-amber-400">R$ 0,00/kWh</p>
+                </div>
+            </div>
+
             <div class="grid grid-cols-3 gap-3 pt-4 border-t border-white/10 text-center">
                 <div class="flex flex-col items-center">
                     <div class="w-11 h-11 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-400 flex items-center justify-center mb-1.5">
@@ -217,6 +241,30 @@
                     <p class="text-[10px] sm:text-[11px] text-slate-400">Alarme</p>
                 </div>
             </div>
+        </section>
+
+        <!-- Barra de Manutenção & Registro de Limpeza dos Painéis -->
+        <section class="glass-card rounded-3xl p-4 sm:px-5 flex flex-wrap items-center justify-between gap-3 border border-sky-500/25">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-sky-500/15 text-sky-400 border border-sky-400/25 flex items-center justify-center shrink-0">
+                    <i class="ph-fill ph-drop text-xl"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-white flex items-center gap-2">
+                        <span>Limpeza dos 5 Painéis (Vidro Antirreflexo)</span>
+                        <span id="cleaningStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                            Limpos Hoje
+                        </span>
+                    </p>
+                    <p id="cleaningInfoText" class="text-[11px] text-slate-400 mt-0.5">
+                        Última lavagem: <strong class="text-slate-200">13/12/2026</strong> • Próxima recomendada em 180 dias
+                    </p>
+                </div>
+            </div>
+            <button onclick="registerPanelCleaningToday()" class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/30 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 shrink-0">
+                <i class="ph-bold ph-sparkle"></i>
+                <span>Registrar Limpeza Hoje</span>
+            </button>
         </section>
 
         <!-- 2. FLUXO DE ENERGIA INTERATIVO -->
@@ -586,6 +634,14 @@
                                 <span class="text-slate-400">Abate na Fatura RGE:</span>
                                 <strong id="simExtraSavings" class="text-emerald-400">-R$ 56,00 / mês</strong>
                             </div>
+                            <div class="flex justify-between py-2 border-b border-slate-800/80">
+                                <span class="text-slate-400">Retorno do Investimento (~R$ 1.200):</span>
+                                <strong id="simPaybackMonths" class="text-sky-300">~21 meses (1,8 anos)</strong>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-slate-800/80">
+                                <span class="text-slate-400">Meta p/ Voltar a Gerar Crédito RGE:</span>
+                                <strong id="simCreditGap" class="text-amber-300">Faltam ~136 kWh/mês</strong>
+                            </div>
                             <div class="flex justify-between py-2">
                                 <span class="text-slate-300 font-semibold">Nova Fatura Estimada:</span>
                                 <strong id="simNewBill" class="text-lg font-extrabold text-amber-400">R$ 199,79</strong>
@@ -881,19 +937,34 @@
             const baseConsRead = 12195;
             const baseInjRead = 7431;
 
-            const savedConsRead = parseFloat(localStorage.getItem('rge_cons_read') || '0');
+            // Default calibrado com a leitura de 12.404 feita em 13/12/2026
+            const savedConsRead = parseFloat(localStorage.getItem('rge_cons_read') || '12404');
+            const savedConsDateStr = localStorage.getItem('rge_cons_date') || '2026-12-13';
             const savedInjRead = parseFloat(localStorage.getItem('rge_inj_read') || '0');
 
             const latestGrowatt = cachedRows[0] || {};
-            const growattMonthlyKwh = parseFloat(latestGrowatt.monthly_kwh || 95.4);
+            const growattMonthlyKwh = parseFloat(latestGrowatt.monthly_kwh || 98.5);
 
-            const consumedSoFar = savedConsRead > baseConsRead
-                ? (savedConsRead - baseConsRead)
-                : Math.round((336 / 30) * elapsedDays);
+            // Calcula avanço automático diário desde a data em que o relógio foi lido
+            let consumedSoFar = 0;
+            if (savedConsRead > baseConsRead) {
+                const readDate = new Date(savedConsDateStr + 'T12:00:00');
+                const daysSinceRead = Math.max(0, Math.floor((now - readDate) / 86400000));
+                const daysUntilRead = Math.max(1, elapsedDays - daysSinceRead);
+                const baseDelta = savedConsRead - baseConsRead;
+                const dailyRate = baseDelta / daysUntilRead;
+                consumedSoFar = Math.round(baseDelta + (daysSinceRead * dailyRate));
+            } else {
+                consumedSoFar = Math.round((336 / 30) * elapsedDays);
+            }
+
+            // Soma os ~38 kWh gerados nos 4 dias finais de Novembro (27/11 a 30/11) + geração ao vivo de Dezembro
+            const novTailSolarKwh = 38.0;
+            const totalCycleSolarKwh = novTailSolarKwh + growattMonthlyKwh;
 
             const injectedSoFar = savedInjRead > baseInjRead
                 ? (savedInjRead - baseInjRead)
-                : Math.round(growattMonthlyKwh * 0.56);
+                : Math.round(totalCycleSolarKwh * 0.56);
 
             const tariffConsFull = 1.2156;
             const tariffInjCredit = 1.0869;
@@ -919,7 +990,8 @@
             document.getElementById('rgeProjectedNetKwh').textContent = `~${projNetKwh} kWh líquidos`;
             document.getElementById('rgeBillProjected').textContent = `R$ ${billProjected.toFixed(2).replace('.', ',')}`;
 
-            const savingsSoFar = (injectedSoFar * tariffInjCredit) + ((growattMonthlyKwh - injectedSoFar) * tariffConsFull);
+            const directSelfUsedKwh = Math.max(0, totalCycleSolarKwh - injectedSoFar);
+            const savingsSoFar = (injectedSoFar * tariffInjCredit) + (directSelfUsedKwh * tariffConsFull);
             document.getElementById('rgeSavingsToday').textContent = `R$ ${Math.max(0, savingsSoFar).toFixed(2).replace('.', ',')}`;
             document.getElementById('rgeDailyAvgCons').textContent = `${(consumedSoFar / elapsedDays).toFixed(1).replace('.', ',')} kWh/dia`;
             document.getElementById('rgeDailyAvgCost').textContent = `R$ ${(billToday / elapsedDays).toFixed(2).replace('.', ',')}/dia`;
@@ -945,8 +1017,14 @@
             e.preventDefault();
             const c = document.getElementById('inputRgeConsRead').value.trim();
             const i = document.getElementById('inputRgeInjRead').value.trim();
-            if (c) localStorage.setItem('rge_cons_read', c);
-            else localStorage.removeItem('rge_cons_read');
+            const todayIso = new Date().toISOString().split('T')[0];
+            if (c) {
+                localStorage.setItem('rge_cons_read', c);
+                localStorage.setItem('rge_cons_date', todayIso);
+            } else {
+                localStorage.removeItem('rge_cons_read');
+                localStorage.removeItem('rge_cons_date');
+            }
             if (i) localStorage.setItem('rge_inj_read', i);
             else localStorage.removeItem('rge_inj_read');
             toggleRgeMeterModal();
@@ -956,6 +1034,7 @@
 
         function resetRgeMeterReading() {
             localStorage.removeItem('rge_cons_read');
+            localStorage.removeItem('rge_cons_date');
             localStorage.removeItem('rge_inj_read');
             toggleRgeMeterModal();
             updateRealtimeRgeBill();
@@ -1109,21 +1188,26 @@
             const currentBill = 255.79;
             const newBill = currentBill - extraSavings;
             const idealBill = Math.max(46.80, newBill - 75.00);
+            const moduleCost = watts === 450 ? 1200 : (watts === 550 ? 1350 : 0);
+            const paybackMonths = extraSavings > 0 ? Math.round(moduleCost / extraSavings) : 0;
+            const creditGapKwh = Math.max(0, 186 - extraKwh);
 
             document.getElementById('simTotalKwp').textContent = `${totalKwp.replace('.', ',')} kWp (${totalPanels} placas)`;
             document.getElementById('simExtraKwh').textContent = `+${extraKwh} kWh/mês`;
             document.getElementById('simExtraSavings').textContent = `-R$ ${extraSavings.toFixed(2).replace('.', ',')} / mês`;
+            document.getElementById('simPaybackMonths').textContent = paybackMonths > 0 ? `~${paybackMonths} meses (${(paybackMonths / 12).toFixed(1).replace('.', ',')} anos)` : 'Sem investimento';
+            document.getElementById('simCreditGap').textContent = creditGapKwh > 0 ? `Faltam ~${creditGapKwh} kWh/mês` : 'Gera créditos RGE!';
             document.getElementById('simNewBill').textContent = `R$ ${newBill.toFixed(2).replace('.', ',')}`;
             document.getElementById('simFooterBill').textContent = `R$ ${newBill.toFixed(2).replace('.', ',')}`;
             document.getElementById('simFooterIdealBill').textContent = `R$ ${idealBill.toFixed(2).replace('.', ',')}`;
 
             const note = document.getElementById('simTechnicalNote');
             if (watts === 0) {
-                note.innerHTML = `<strong>Cenário Hoje:</strong> Você tem 5 placas de 450W (2,25 kWp). A secadora adicionou ~59 kWh/mês na sua conta.`;
+                note.innerHTML = `<strong>Cenário Hoje:</strong> Você tem 5 placas de 450W (2,25 kWp). Com 4 pessoas + 2 ares à noite + secadora, faltam ~186 kWh/mês para zerar e acumular créditos.`;
             } else if (watts === 450) {
-                note.innerHTML = `<strong>Cobre a Secadora!</strong> Com +1 placa de 450W (2,70 kWp), você gera <strong>+50 kWh/mês</strong> — praticamente o consumo inteiro da secadora — usando seu inversor de 3 kVA atual!`;
+                note.innerHTML = `<strong>Payback em ~21 meses!</strong> Com +1 placa de 450W (~R$ 1.200), você economiza <strong>R$ 56/mês</strong> e neutraliza o gasto da secadora sem trocar seu inversor de 3 kVA!`;
             } else {
-                note.innerHTML = `<strong>Máximo na Vaga!</strong> Uma placa de 550W (se couber no espaço físico) gera <strong>+61 kWh/mês</strong> e neutraliza 100% do aumento da secadora no seu histórico!`;
+                note.innerHTML = `<strong>Máximo na Vaga!</strong> Uma placa de 550W gera <strong>+61 kWh/mês</strong> (-R$ 68/mês), se paga em ~20 meses e deixa sua família muito perto de gerar créditos nos meses mais frescos!`;
             }
 
             if (panelComparisonChart) {
@@ -1378,6 +1462,9 @@
             document.getElementById('currentPowerWatts').textContent = powerWatts;
             document.getElementById('currentPowerKw').textContent = `${powerKw.toFixed(2)} kW`;
             document.getElementById('flowPowerLabel').textContent = `${powerWatts} W (${powerKw.toFixed(2)} kW)`;
+
+            // Atualiza Semáforo Inteligente de Uso de Aparelhos (Secadora / Air Fryer)
+            updateApplianceSemaphore(powerWatts);
             
             const pct = Math.round((powerKw / appState.maxCapacityKw) * 100);
             document.getElementById('efficiencyBadge').textContent = `${pct}% carga`;
@@ -1399,22 +1486,75 @@
             document.getElementById('treesSaved').textContent = trees.toLocaleString('pt-BR');
             document.getElementById('totalSavingsText').textContent = `R$ ${totalSavings.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+            // Atualiza também a fatura RGE ao vivo a cada leitura da Growatt
+            updateRealtimeRgeBill();
+
             const tbody = document.getElementById('telemetryTableBody');
-            tbody.innerHTML = '';
-            rows.slice(0, 6).forEach(r => {
-                const t = new Date(r.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                const w = Math.round(parseFloat(r.power_kw || 0) * 1000);
-                const tr = document.createElement('tr');
-                tr.className = "hover:bg-slate-800/40 transition";
-                tr.innerHTML = `
-                    <td class="py-2.5 px-3 text-slate-400">${t}</td>
-                    <td class="py-2.5 px-3 font-bold text-amber-400">${w} W</td>
-                    <td class="py-2.5 px-3">${parseFloat(r.daily_kwh || 0).toFixed(1)} kWh</td>
-                    <td class="py-2.5 px-3">${parseFloat(r.voltage || 220).toFixed(1)} V</td>
-                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">NORMAL</span></td>
-                `;
-                tbody.appendChild(tr);
-            });
+        function updateApplianceSemaphore(powerWatts) {
+            const card = document.getElementById('applianceSemaphoreCard');
+            const iconBox = document.getElementById('semaphoreIconBox');
+            const badge = document.getElementById('semaphoreBadge');
+            const text = document.getElementById('semaphoreText');
+            const cost = document.getElementById('semaphoreCost');
+
+            if (powerWatts >= 1400) {
+                card.className = 'mb-4 p-3.5 rounded-2xl bg-emerald-950/50 border border-emerald-500/40 flex items-center justify-between gap-3 transition-all duration-500';
+                iconBox.className = 'w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0';
+                badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300';
+                badge.textContent = 'Sol Forte • Liberado';
+                text.textContent = 'Pode ligar a Secadora ou Air Fryer agora! Suas placas cobrem quase tudo.';
+                cost.className = 'text-sm font-extrabold text-emerald-400';
+                cost.textContent = 'R$ 0,00/kWh';
+            } else if (powerWatts >= 700) {
+                card.className = 'mb-4 p-3.5 rounded-2xl bg-amber-950/40 border border-amber-500/40 flex items-center justify-between gap-3 transition-all duration-500';
+                iconBox.className = 'w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0';
+                badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300';
+                badge.textContent = 'Sol Parcial • Moderado';
+                text.textContent = 'Bom para Air Fryer ou Máquina de Lavar. Segure a Secadora para o sol abrir.';
+                cost.className = 'text-sm font-extrabold text-amber-400';
+                cost.textContent = '~R$ 0,55/kWh';
+            } else {
+                card.className = 'mb-4 p-3.5 rounded-2xl bg-rose-950/40 border border-rose-500/35 flex items-center justify-between gap-3 transition-all duration-500';
+                iconBox.className = 'w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0';
+                badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-300';
+                badge.textContent = powerWatts > 0 ? 'Nublado • Rede RGE' : 'Noite • Rede RGE';
+                text.textContent = 'Evite ligar a Secadora agora — puxa direto da RGE na tarifa cheia!';
+                cost.className = 'text-sm font-extrabold text-rose-400';
+                cost.textContent = 'R$ 1,22/kWh';
+            }
+        }
+
+        function updatePanelCleaningStatus() {
+            const savedCleanDate = localStorage.getItem('solar_last_cleaning_date') || '2026-12-13';
+            const cleanDate = new Date(savedCleanDate + 'T12:00:00');
+            const now = new Date();
+            const daysSince = Math.max(0, Math.floor((now - cleanDate) / 86400000));
+            const daysLeft = Math.max(0, 180 - daysSince);
+            const formattedDate = cleanDate.toLocaleDateString('pt-BR');
+
+            const badge = document.getElementById('cleaningStatusBadge');
+            const info = document.getElementById('cleaningInfoText');
+
+            if (daysSince === 0) {
+                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                badge.textContent = 'Lavados Hoje (100%)';
+                info.innerHTML = `Última lavagem: <strong class="text-slate-200">${formattedDate}</strong> • Próxima recomendada em 180 dias`;
+            } else if (daysSince < 150) {
+                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30';
+                badge.textContent = `Há ${daysSince} dias`;
+                info.innerHTML = `Última lavagem: <strong class="text-slate-200">${formattedDate}</strong> • Faltam ${daysLeft} dias para próxima limpeza`;
+            } else {
+                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30';
+                badge.textContent = `Atenção: ${daysSince} dias`;
+                info.innerHTML = `Última lavagem: <strong class="text-slate-200">${formattedDate}</strong> • Hora de lavar com água limpa!`;
+            }
+        }
+
+        function registerPanelCleaningToday() {
+            const todayIso = new Date().toISOString().split('T')[0];
+            localStorage.setItem('solar_last_cleaning_date', todayIso);
+            updatePanelCleaningStatus();
+            showToast('Limpeza dos 5 painéis registrada hoje!');
         }
 
         function setConnectionStatus(state, text) {
@@ -1478,6 +1618,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             fetchLocalWeather();
+            updatePanelCleaningStatus();
             document.getElementById('supabaseUrl').value = appState.supabaseUrl;
             if (appState.supabaseUrl && appState.supabaseKey) {
                 document.getElementById('supabaseKey').value = appState.supabaseKey;
