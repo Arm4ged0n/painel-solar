@@ -72,12 +72,12 @@
                     <h1 class="font-bold text-sm sm:text-base tracking-tight text-white flex items-center gap-2 truncate">
                         <span class="truncate">SANDRO DE SOUZA FAGUNDES</span>
                     </h1>
-                    <p class="text-[11px] text-slate-400 truncate" id="lastUpdateClock">Nova Hartz, RS • Conectando...</p>
+                    <p class="text-[11px] text-slate-400 truncate" id="lastUpdateClock">Nova Hartz, RS • Sincronizando...</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-                <button onclick="syncNow()" title="Sincronizar com Growatt" class="h-9 w-9 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 flex items-center justify-center transition active:scale-95">
+                <button onclick="syncNow(false)" title="Sincronizar com Growatt" class="h-9 w-9 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 flex items-center justify-center transition active:scale-95">
                     <i id="syncIcon" class="ph-bold ph-arrows-clockwise text-base"></i>
                 </button>
 
@@ -411,7 +411,7 @@
         <!-- ========================================================= -->
         <div id="view-financeiro" class="hidden space-y-5">
 
-            <!-- NOVO: Medidor de Fatura RGE em Tempo Real (Estilo Corsan) -->
+            <!-- Medidor de Fatura RGE em Tempo Real -->
             <section class="hero-solar rounded-3xl p-5 sm:p-6 shadow-2xl border border-emerald-500/30">
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
                     <div>
@@ -420,8 +420,8 @@
                                 Ciclo RGE Atual • Fechamento dia 29
                             </span>
                         </div>
-                        <h2 class="text-base sm:text-lg font-extrabold text-white mt-1.5">Sua Fatura RGE Hoje (<span id="rgeTodayDate">12/12/2026</span>)</h2>
-                        <p class="text-xs text-slate-400" id="rgeCycleDaysInfo">Dia 16 de 32 do ciclo atual (iniciado em 27/11)</p>
+                        <h2 class="text-base sm:text-lg font-extrabold text-white mt-1.5">Sua Fatura RGE Hoje (<span id="rgeTodayDate">13/12/2026</span>)</h2>
+                        <p class="text-xs text-slate-400" id="rgeCycleDaysInfo">Dia 17 de 32 do ciclo atual (iniciado em 27/11)</p>
                     </div>
                     <button onclick="toggleRgeMeterModal()" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/30 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
                         <i class="ph-bold ph-gauge text-base"></i>
@@ -457,14 +457,14 @@
                 <!-- Barra de Progresso do Ciclo e Ritmo Diário -->
                 <div class="bg-slate-950/50 rounded-2xl p-3.5 border border-white/10">
                     <div class="flex justify-between text-xs mb-1.5">
-                        <span class="text-slate-300">Progresso do Ciclo RGE (<span id="rgeCyclePct">50%</span>)</span>
+                        <span class="text-slate-300">Progresso do Ciclo RGE (<span id="rgeCyclePct">53%</span>)</span>
                         <span class="text-emerald-400 font-semibold">Economia Solar no Ciclo: <strong id="rgeSavingsToday">R$ 0,00</strong></span>
                     </div>
                     <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
-                        <div id="rgeCycleBar" class="bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500 h-full rounded-full transition-all duration-500" style="width: 50%"></div>
+                        <div id="rgeCycleBar" class="bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500 h-full rounded-full transition-all duration-500" style="width: 53%"></div>
                     </div>
                     <div class="flex justify-between text-[11px] text-slate-400 mt-2">
-                        <span>Média diária puxada: <strong id="rgeDailyAvgCons" class="text-slate-200">10,5 kWh/dia</strong></span>
+                        <span>Média diária puxada: <strong id="rgeDailyAvgCons" class="text-slate-200">11,2 kWh/dia</strong></span>
                         <span>Custo médio diário líquido: <strong id="rgeDailyAvgCost" class="text-amber-400">R$ 7,99/dia</strong></span>
                     </div>
                 </div>
@@ -530,7 +530,7 @@
                 </div>
             </section>
 
-            <!-- Gráfico 2: Comparativo Hora a Hora (Geração 5 Placas vs Secadora) -->
+            <!-- Gráfico 2: Comparativo Hora a Hora -->
             <section class="glass-card rounded-3xl p-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                     <div>
@@ -554,7 +554,7 @@
                 </div>
             </section>
 
-            <!-- Gráfico 3: Simulador Exato da Vaga de +1 Placa no Inversor 3 kVA -->
+            <!-- Gráfico 3: Simulador Exato da Vaga de +1 Placa -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
                 
                 <section class="lg:col-span-5 glass-card rounded-3xl p-5 flex flex-col justify-between border border-emerald-500/30">
@@ -567,14 +567,12 @@
                         </div>
                         <p class="text-xs text-slate-400 mb-4">Você tem <strong class="text-slate-200">5 placas de 450W</strong> (2,25 kWp) e espaço para <strong class="text-emerald-400">+1 placa</strong> no inversor de 3 kVA. Escolha a potência da nova placa:</p>
 
-                        <!-- Botões de Escolha para a 1 Vaga -->
                         <div class="grid grid-cols-3 gap-2 mb-4">
                             <button onclick="selectExtraModule(0)" id="mod-0" class="py-2.5 px-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition">Sem Placa<br><span class="text-[10px] opacity-75">Hoje (5×450W)</span></button>
                             <button onclick="selectExtraModule(450)" id="mod-450" class="py-2.5 px-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 border border-emerald-400 transition">+1 de 450W<br><span class="text-[10px] opacity-85">Total 2,70 kWp</span></button>
                             <button onclick="selectExtraModule(550)" id="mod-550" class="py-2.5 px-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition">+1 de 550W<br><span class="text-[10px] opacity-75">Total 2,80 kWp</span></button>
                         </div>
 
-                        <!-- Resultados da Simulação -->
                         <div class="space-y-2.5 text-xs">
                             <div class="flex justify-between py-2 border-b border-slate-800/80">
                                 <span class="text-slate-400">Arranjo Final (Inversor 3 kVA):</span>
@@ -600,7 +598,6 @@
                     </div>
                 </section>
 
-                <!-- Gráfico Comparativo de Cenários -->
                 <section class="lg:col-span-7 glass-card rounded-3xl p-5 flex flex-col justify-between">
                     <div>
                         <h2 class="text-base font-bold text-white">Quanto Você Vai Pagar na RGE (R$ / mês)</h2>
@@ -663,7 +660,7 @@
         </div>
     </div>
 
-    <!-- Modal de Calibração do Relógio RGE (Estilo Corsan) -->
+    <!-- Modal de Calibração do Relógio RGE -->
     <div id="rgeMeterModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -718,7 +715,6 @@
                 </button>
             </div>
 
-            <!-- Resumo Principal -->
             <div class="grid grid-cols-3 gap-2.5 text-center bg-slate-950/70 p-3.5 rounded-2xl border border-slate-800">
                 <div>
                     <p class="text-[10px] text-slate-400 uppercase">Total Pago</p>
@@ -734,7 +730,6 @@
                 </div>
             </div>
 
-            <!-- Leituras do Medidor -->
             <div class="space-y-2">
                 <p class="text-xs font-bold text-slate-300">Leituras do Medidor (Nº 14291534)</p>
                 <div class="bg-slate-950/60 rounded-2xl border border-slate-800 overflow-hidden text-xs">
@@ -759,7 +754,6 @@
                 </div>
             </div>
 
-            <!-- Composição dos Valores -->
             <div class="space-y-1.5 text-xs bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800">
                 <p class="font-bold text-slate-300 mb-2">Composição Financeira da Conta</p>
                 <div class="flex justify-between text-slate-300">
@@ -804,6 +798,8 @@
 
     <script>
         let pollTimer = null;
+        let growattAutoSyncTimer = null;
+        let isSyncingNow = false;
         let currentTab = 'hora';
         let cachedRows = [];
         let rgeHistoryChart = null;
@@ -821,11 +817,11 @@
 
         async function fetchLocalWeather() {
             try {
-                const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-29.58&longitude=-51.01&current_weather=true');
+                const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-29.58&longitude=-51.01&current=temperature_2m,weather_code&models=best_match');
                 const data = await res.json();
-                if (data && data.current_weather) {
-                    const temp = data.current_weather.temperature.toFixed(1);
-                    const code = data.current_weather.weathercode;
+                if (data && data.current) {
+                    const temp = data.current.temperature_2m.toFixed(1);
+                    const code = data.current.weather_code;
                     let desc = 'Céu Limpo';
                     let iconHtml = '<i class="ph-fill ph-sun text-base text-amber-400"></i>';
                     if (code >= 1 && code <= 3) {
@@ -869,9 +865,8 @@
         }
 
         function updateRealtimeRgeBill() {
-            // Ciclo RGE atual: 27/11/2026 até 29/12/2026 (32 dias)
-            const cycleStart = new Date(2026, 10, 27); // 27 Nov 2026
-            const cycleEnd = new Date(2026, 11, 29);   // 29 Dez 2026
+            const cycleStart = new Date(2026, 10, 27);
+            const cycleEnd = new Date(2026, 11, 29);
             const now = new Date();
             const totalCycleDays = 32;
             const elapsedMs = Math.max(86400000, Math.min(cycleEnd - cycleStart, now - cycleStart));
@@ -883,37 +878,32 @@
             document.getElementById('rgeCyclePct').textContent = `${cyclePct}%`;
             document.getElementById('rgeCycleBar').style.width = `${cyclePct}%`;
 
-            // Leitura base da última fatura fechada (26/11/2026)
             const baseConsRead = 12195;
             const baseInjRead = 7431;
 
             const savedConsRead = parseFloat(localStorage.getItem('rge_cons_read') || '0');
             const savedInjRead = parseFloat(localStorage.getItem('rge_inj_read') || '0');
 
-            // Geração real vinda da Growatt no mês atual
             const latestGrowatt = cachedRows[0] || {};
-            const growattMonthlyKwh = parseFloat(latestGrowatt.monthly_kwh || 95.2);
+            const growattMonthlyKwh = parseFloat(latestGrowatt.monthly_kwh || 95.4);
 
-            // Se usuário digitou leitura do relógio RGE, usa exato; senão calcula pelo ritmo real + Growatt
             const consumedSoFar = savedConsRead > baseConsRead
                 ? (savedConsRead - baseConsRead)
                 : Math.round((336 / 30) * elapsedDays);
 
             const injectedSoFar = savedInjRead > baseInjRead
                 ? (savedInjRead - baseInjRead)
-                : Math.round(growattMonthlyKwh * 0.56); // ~56% da geração é injetada na rede e 44% consumida na hora
+                : Math.round(growattMonthlyKwh * 0.56);
 
-            // Cálculo exato das tarifas da fatura RGE (TUSD + TE + Fio B + CIP)
-            const tariffConsFull = 1.2156; // R$/kWh com ICMS/PIS/COFINS
-            const tariffInjCredit = 1.0869; // R$/kWh descontado Fio B Lei 14.300
+            const tariffConsFull = 1.2156;
+            const tariffInjCredit = 1.0869;
             const cipPublicLighting = 10.36;
 
             const grossCostToday = consumedSoFar * tariffConsFull;
             const solarCreditToday = injectedSoFar * tariffInjCredit;
-            const minAvailabilityCost = 30 * tariffConsFull; // Taxa mínima monofásica 30 kWh
+            const minAvailabilityCost = 30 * tariffConsFull;
             const billToday = Math.max(minAvailabilityCost, grossCostToday - solarCreditToday) + cipPublicLighting;
 
-            // Projeção proporcional para os 32 dias do ciclo
             const factorToFullMonth = totalCycleDays / elapsedDays;
             const projConsumed = Math.round(consumedSoFar * factorToFullMonth);
             const projInjected = Math.round(injectedSoFar * factorToFullMonth);
@@ -1213,9 +1203,9 @@
 
         function updateChartForTab() {
             const latest = cachedRows[0] || {};
-            const dailyKwh = parseFloat(latest.daily_kwh || 4.4);
-            const monthlyKwh = parseFloat(latest.monthly_kwh || 95.2);
-            const totalKwh = parseFloat(latest.total_kwh || 10945.7);
+            const dailyKwh = parseFloat(latest.daily_kwh || 0.2);
+            const monthlyKwh = parseFloat(latest.monthly_kwh || 95.4);
+            const totalKwh = parseFloat(latest.total_kwh || 10945.9);
 
             solarChart.data.datasets = [solarChart.data.datasets[0]];
 
@@ -1241,7 +1231,7 @@
                     Number((avg * 0.78).toFixed(1)),
                     Number((avg * 1.10).toFixed(1)),
                     Number((avg * 1.05).toFixed(1)),
-                    Number((avg * 0.96).toFixed(1)),
+                    4.4,
                     dailyKwh
                 ];
                 solarChart.data.datasets[0].backgroundColor = '#38bdf8';
@@ -1322,8 +1312,6 @@
                     cachedRows = data;
                     renderDashboardData(data);
                     updateChartForTab();
-                } else {
-                    showToast("Conectado! Toque nas setinhas amarelas para puxar da Growatt.");
                 }
 
             } catch (err) {
@@ -1334,7 +1322,9 @@
             }
         }
 
-        async function syncNow() {
+        async function syncNow(silent = false) {
+            if (isSyncingNow) return;
+            isSyncingNow = true;
             const icon = document.getElementById('syncIcon');
             const errBanner = document.getElementById('errorBanner');
             icon.classList.add('animate-spin');
@@ -1350,13 +1340,18 @@
                 if (!res.ok) throw new Error(json.error || JSON.stringify(json));
                 
                 errBanner.classList.add('hidden');
-                showToast(`Sincronizado: ${Math.round(json.reading.power_kw * 1000)} W`);
+                if (!silent) {
+                    showToast(`Ao vivo Growatt: ${Math.round(json.reading.power_kw * 1000)} W`);
+                }
                 await fetchFromSupabase();
             } catch (err) {
-                errBanner.textContent = "Erro ao ler Growatt: " + err.message;
-                errBanner.classList.remove('hidden');
+                if (!silent) {
+                    errBanner.textContent = "Erro ao ler Growatt: " + err.message;
+                    errBanner.classList.remove('hidden');
+                }
             } finally {
                 icon.classList.remove('animate-spin');
+                isSyncingNow = false;
             }
         }
 
@@ -1457,8 +1452,12 @@
 
         function startLivePolling() {
             fetchFromSupabase();
+            // Sincroniza direto com a Growatt ao abrir a página e a cada 5 minutos
+            syncNow(true);
             if (pollTimer) clearInterval(pollTimer);
+            if (growattAutoSyncTimer) clearInterval(growattAutoSyncTimer);
             pollTimer = setInterval(fetchFromSupabase, 15000);
+            growattAutoSyncTimer = setInterval(() => syncNow(true), 300000);
         }
 
         function showToast(msg, isError = false) {
