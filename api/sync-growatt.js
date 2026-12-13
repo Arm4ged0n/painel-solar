@@ -122,6 +122,10 @@ export default async function handler(req, res) {
     const monthlyKwh = parseFloat(inverter.eMonth !== undefined ? inverter.eMonth : (obj.eMonth || 0)) || 0;
     const totalKwh = parseFloat(inverter.eTotal !== undefined ? inverter.eTotal : (obj.eTotal || 0)) || 0;
 
+    // Captura Tensão DC (Vpv1) e Corrente DC (Ipv1) da string das 5 placas
+    const vpv1 = parseFloat(inverter.vpv1 || inverter.vPv1 || 0) || 0;
+    const ipv1 = parseFloat(inverter.ipv1 || inverter.iPv1 || 0) || 0;
+
     const readingPayload = {
       power_kw: Number((powerWatts / 1000).toFixed(3)),
       daily_kwh: dailyKwh,
@@ -154,6 +158,8 @@ export default async function handler(req, res) {
     return res.status(200).json({
       success: true,
       plantName,
+      vpv1,
+      ipv1,
       reading: Array.isArray(inserted) ? inserted[0] : readingPayload
     });
 
