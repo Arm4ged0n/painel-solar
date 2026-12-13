@@ -1490,6 +1490,23 @@
             updateRealtimeRgeBill();
 
             const tbody = document.getElementById('telemetryTableBody');
+            tbody.innerHTML = rows.slice(0, 8).map(row => {
+                const t = new Date(row.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                const w = Math.round(parseFloat(row.power_kw || 0) * 1000);
+                const d = parseFloat(row.daily_kwh || 0).toFixed(1);
+                const v = parseFloat(row.voltage || 220).toFixed(1);
+                return `
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="py-2.5 px-3 font-mono text-slate-300">${t}</td>
+                        <td class="py-2.5 px-3 font-bold text-amber-400">${w} W</td>
+                        <td class="py-2.5 px-3 text-emerald-400">${d} kWh</td>
+                        <td class="py-2.5 px-3 text-slate-400">${v} V</td>
+                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400">Online</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
         function updateApplianceSemaphore(powerWatts) {
             const card = document.getElementById('applianceSemaphoreCard');
             const iconBox = document.getElementById('semaphoreIconBox');
