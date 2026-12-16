@@ -53,7 +53,6 @@ export default async function handler(req, res) {
       });
     }
 
-    // Região Brazil do ShinePhone conecta em server-us.growatt.com
     let session = await loginGrowatt('https://server-us.growatt.com', username, standardMd5(password));
     if (!session.ok) {
       session = await loginGrowatt('https://server-us.growatt.com', username, growattMd5(password));
@@ -103,7 +102,7 @@ export default async function handler(req, res) {
       ? devJson.obj.datas[0]
       : {};
 
-    // 3. Busca resumo da Planta como fallback
+    // 3. Busca resumo da Planta
     const plantRes = await fetch(`${baseUrl}/panel/getPlantData?plantId=${plantId}`, {
       method: 'POST',
       headers: {
@@ -116,13 +115,47 @@ export default async function handler(req, res) {
     const plantJson = await plantRes.json();
     const obj = plantJson.obj || {};
 
-    // Prioriza sempre o medidor do inversor (inverter.eToday / inverter.pac)
+    // 4. Busca histórico diário do mês atual direto da Growatt (para o gráfico "Dia")
+    let growattMonthDays = [];
+    try {
+      const nowBr = new Date(Date.now() - 3 * 3600 * 1000);
+      const yearMonth = nowBr.toISOString().slice(0, 7); // Ex: "2026-12"
+      const monthChartRes = await fetch(`${baseUrl}/panel/inv/getInvDayChart`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Cookie': cookies,
+          'User-Agent': 'Mozilla/5.0',
+          'X-Requested-With': 'XMLHttpRequest',
+          'Referer': `${baseUrl}/index`
+        },
+        body: new URLSearchParams({
+          plantId: String(plantId),
+          invSn: String(inverter.sn || 'CRG8BLW08S'),
+          date: yearMonth,
+          type: '2'
+        }).toString()
+      });
+      const monthChartJson = await monthChartRes.json();
+      const series = monthChartJson?.obj?.datas?.energy || monthChartJson?.obj?.energy || monthChartJson?.obj?.datas || [];
+      if (Array.isArray(series)) {
+        growattMonthDays = series.map((val, idx) => {
+          const dayNum = String(idx + 1).padStart(2, '0');
+          return {
+            date: `${yearMonth}-${dayNum}`,
+            kwh: Number(parseFloat(val || 0).toFixed(1))
+          };
+        }).filter(d => d.kwh > 0);
+      }
+    } catch (e) {
+      // Fallback silencioso para histórico do Supabase
+    }
+
     const powerWatts = parseFloat(inverter.pac !== undefined ? inverter.pac : (obj.currentPower || 0)) || 0;
     const dailyKwh = parseFloat(inverter.eToday !== undefined ? inverter.eToday : (obj.eToday || 0)) || 0;
     const monthlyKwh = parseFloat(inverter.eMonth !== undefined ? inverter.eMonth : (obj.eMonth || 0)) || 0;
     const totalKwh = parseFloat(inverter.eTotal !== undefined ? inverter.eTotal : (obj.eTotal || 0)) || 0;
 
-    // Captura Tensão DC (Vpv1) e Corrente DC (Ipv1) da string das 5 placas
     const vpv1 = parseFloat(inverter.vpv1 || inverter.vPv1 || 0) || 0;
     const ipv1 = parseFloat(inverter.ipv1 || inverter.iPv1 || 0) || 0;
 
@@ -136,7 +169,6 @@ export default async function handler(req, res) {
       status: String(inverter.status) === '1' ? 'online' : 'standby'
     };
 
-    // 4. Salva leitura no Supabase
     const sbRes = await fetch(`${supabaseUrl}/rest/v1/leituras_solares`, {
       method: 'POST',
       headers: {
@@ -160,6 +192,7 @@ export default async function handler(req, res) {
       plantName,
       vpv1,
       ipv1,
+      growattMonthDays,
       reading: Array.isArray(inserted) ? inserted[0] : readingPayload
     });
 
