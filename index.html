@@ -484,8 +484,8 @@
                                 Ciclo RGE Atual • Fechamento dia 29
                             </span>
                         </div>
-                        <h2 class="text-base sm:text-lg font-extrabold text-white mt-1.5">Sua Fatura RGE Hoje (<span id="rgeTodayDate">13/12/2026</span>)</h2>
-                        <p class="text-xs text-slate-400" id="rgeCycleDaysInfo">Dia 17 de 32 do ciclo atual (iniciado em 27/11)</p>
+                        <h2 class="text-base sm:text-lg font-extrabold text-white mt-1.5">Sua Fatura RGE Hoje (<span id="rgeTodayDate">16/12/2026</span>)</h2>
+                        <p class="text-xs text-slate-400" id="rgeCycleDaysInfo">Dia 20 de 32 do ciclo atual (27/11 a 29/12)</p>
                     </div>
                     <button onclick="toggleRgeMeterModal()" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/30 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
                         <i class="ph-bold ph-gauge text-base"></i>
@@ -521,15 +521,15 @@
                 <!-- Barra de Progresso do Ciclo e Ritmo Diário -->
                 <div class="bg-slate-950/50 rounded-2xl p-3.5 border border-white/10">
                     <div class="flex justify-between text-xs mb-1.5">
-                        <span class="text-slate-300">Progresso do Ciclo RGE (<span id="rgeCyclePct">53%</span>)</span>
+                        <span class="text-slate-300">Progresso do Ciclo RGE (<span id="rgeCyclePct">63%</span>)</span>
                         <span class="text-emerald-400 font-semibold">Economia Solar no Ciclo: <strong id="rgeSavingsToday">R$ 0,00</strong></span>
                     </div>
                     <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
-                        <div id="rgeCycleBar" class="bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500 h-full rounded-full transition-all duration-500" style="width: 53%"></div>
+                        <div id="rgeCycleBar" class="bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500 h-full rounded-full transition-all duration-500" style="width: 63%"></div>
                     </div>
                     <div class="flex justify-between text-[11px] text-slate-400 mt-2">
-                        <span>Média diária puxada: <strong id="rgeDailyAvgCons" class="text-slate-200">11,2 kWh/dia</strong></span>
-                        <span>Custo médio diário líquido: <strong id="rgeDailyAvgCost" class="text-amber-400">R$ 7,99/dia</strong></span>
+                        <span>Média diária puxada: <strong id="rgeDailyAvgCons" class="text-slate-200">12,5 kWh/dia</strong></span>
+                        <span>Custo médio diário líquido: <strong id="rgeDailyAvgCost" class="text-amber-400">R$ 10,44/dia</strong></span>
                     </div>
                 </div>
             </section>
@@ -751,14 +751,14 @@
             <form onsubmit="saveRgeMeterReading(event)" class="space-y-3.5">
                 <div>
                     <label class="block text-xs font-medium text-slate-300 mb-1">Leitura Atual no Visor RGE — Consumo (03)</label>
-                    <input type="number" id="inputRgeConsRead" placeholder="Ex: 12404 (deixe vazio para usar média)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
+                    <input type="number" id="inputRgeConsRead" placeholder="Ex: 12444" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
                     <p class="text-[10px] text-slate-400 mt-1">Número que aparece no relógio da rua para energia consumida.</p>
                 </div>
 
                 <div>
                     <label class="block text-xs font-medium text-slate-300 mb-1">Leitura Atual no Visor RGE — Injetada (103)</label>
-                    <input type="number" id="inputRgeInjRead" placeholder="Ex: 7506 (deixe vazio para usar Growatt)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
-                    <p class="text-[10px] text-slate-400 mt-1">Se deixar em branco, calculamos automaticamente pela geração real da Growatt!</p>
+                    <input type="number" id="inputRgeInjRead" placeholder="Ex: 7527" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    <p class="text-[10px] text-slate-400 mt-1">Número do visor 103 (energia enviada para a rede RGE).</p>
                 </div>
 
                 <div class="flex items-center justify-between pt-3 border-t border-slate-800">
@@ -874,6 +874,8 @@
         let isSyncingNow = false;
         let currentTab = 'hora';
         let cachedRows = [];
+        let last7DaysReal = [];
+        let growattMonthHistory = JSON.parse(localStorage.getItem('growatt_month_days') || '[]');
         let rgeHistoryChart = null;
         let hourlyFinanceChart = null;
         let panelComparisonChart = null;
@@ -953,12 +955,12 @@
             const baseConsRead = 12195;
             const baseInjRead = 7431;
 
-            const savedConsRead = parseFloat(localStorage.getItem('rge_cons_read') || '12404');
-            const savedConsDateStr = localStorage.getItem('rge_cons_date') || '2026-12-13';
-            const savedInjRead = parseFloat(localStorage.getItem('rge_inj_read') || '0');
+            const savedConsRead = parseFloat(localStorage.getItem('rge_cons_read') || '12444');
+            const savedConsDateStr = localStorage.getItem('rge_cons_date') || '2026-12-16';
+            const savedInjRead = parseFloat(localStorage.getItem('rge_inj_read') || '7527');
 
             const latestGrowatt = cachedRows[0] || {};
-            const growattMonthlyKwh = parseFloat(latestGrowatt.monthly_kwh || 98.5);
+            const growattMonthlyKwh = parseFloat(latestGrowatt.monthly_kwh || 113.8);
 
             let consumedSoFar = 0;
             if (savedConsRead > baseConsRead) {
@@ -1014,8 +1016,8 @@
             const modal = document.getElementById('rgeMeterModal');
             modal.classList.toggle('hidden');
             modal.classList.toggle('flex');
-            const c = localStorage.getItem('rge_cons_read') || '';
-            const i = localStorage.getItem('rge_inj_read') || '';
+            const c = localStorage.getItem('rge_cons_read') || '12444';
+            const i = localStorage.getItem('rge_inj_read') || '7527';
             document.getElementById('inputRgeConsRead').value = c;
             document.getElementById('inputRgeInjRead').value = i;
         }
@@ -1305,11 +1307,18 @@
             updateChartForTab();
         }
 
+        function formatLocalYMD(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
         function updateChartForTab() {
             const latest = cachedRows[0] || {};
-            const dailyKwh = parseFloat(latest.daily_kwh || 0.2);
-            const monthlyKwh = parseFloat(latest.monthly_kwh || 95.4);
-            const totalKwh = parseFloat(latest.total_kwh || 10945.9);
+            const dailyKwh = parseFloat(latest.daily_kwh || 0);
+            const monthlyKwh = parseFloat(latest.monthly_kwh || 113.8);
+            const totalKwh = parseFloat(latest.total_kwh || 10964.3);
 
             solarChart.data.datasets = [solarChart.data.datasets[0]];
 
@@ -1326,18 +1335,50 @@
             } else if (currentTab === 'dia') {
                 document.getElementById('chartSubtitle').textContent = 'Geração diária nos últimos 7 dias (kWh)';
                 solarChart.config.type = 'bar';
-                const avg = Number((monthlyKwh / Math.max(1, new Date().getDate())).toFixed(1));
-                solarChart.data.labels = ['D-6', 'D-5', 'D-4', 'D-3', 'D-2', 'Ontem', 'Hoje'];
+                const weekNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+                const labels = [];
+                const values = [];
+
+                // Histórico real conhecido + dados da Growatt + dados do Supabase
+                const knownRealFallback = {
+                    '2026-12-10': 8.2,
+                    '2026-12-11': 7.5,
+                    '2026-12-12': 8.1,
+                    '2026-12-13': 4.8,
+                    '2026-12-14': 3.0,
+                    '2026-12-15': 10.0
+                };
+
+                for (let i = 6; i >= 0; i--) {
+                    const d = new Date();
+                    d.setHours(12, 0, 0, 0);
+                    d.setDate(d.getDate() - i);
+                    const dateKey = formatLocalYMD(d);
+                    const dayNum = String(d.getDate()).padStart(2, '0');
+                    const dayLabel = i === 0
+                        ? `Hoje (${dayNum})`
+                        : i === 1
+                            ? `Ontem (${dayNum})`
+                            : `${weekNames[d.getDay()]} (${dayNum})`;
+                    labels.push(dayLabel);
+
+                    if (i === 0) {
+                        values.push(dailyKwh);
+                    } else {
+                        const fromGrowatt = growattMonthHistory.find(item => item.date === dateKey);
+                        const fromSb = last7DaysReal.find(item => item.date === dateKey);
+                        const bestVal = Math.max(
+                            fromGrowatt ? fromGrowatt.kwh : 0,
+                            fromSb ? fromSb.kwh : 0,
+                            knownRealFallback[dateKey] || 0
+                        );
+                        values.push(bestVal);
+                    }
+                }
+
+                solarChart.data.labels = labels;
                 solarChart.data.datasets[0].label = 'Energia (kWh)';
-                solarChart.data.datasets[0].data = [
-                    Number((avg * 0.92).toFixed(1)),
-                    Number((avg * 1.15).toFixed(1)),
-                    Number((avg * 0.78).toFixed(1)),
-                    Number((avg * 1.10).toFixed(1)),
-                    Number((avg * 1.05).toFixed(1)),
-                    4.4,
-                    dailyKwh
-                ];
+                solarChart.data.datasets[0].data = values;
                 solarChart.data.datasets[0].backgroundColor = '#38bdf8';
                 solarChart.data.datasets[0].borderColor = '#38bdf8';
             } else if (currentTab === 'mes') {
@@ -1415,14 +1456,46 @@
                 if (data && data.length > 0) {
                     cachedRows = data;
                     renderDashboardData(data);
+                    await fetchLast7DaysFromSupabase();
                     updateChartForTab();
                 }
 
             } catch (err) {
-                console.error(err);
+                console.error("Erro Supabase:", err);
                 setConnectionStatus('error', 'Erro');
-                errBanner.textContent = "Detalhe do erro: " + err.message;
+                errBanner.textContent = "Erro de conexão: " + err.message;
                 errBanner.classList.remove('hidden');
+            }
+        }
+
+        async function fetchLast7DaysFromSupabase() {
+            try {
+                const sevenDaysAgo = new Date();
+                sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 8);
+                const isoStart = sevenDaysAgo.toISOString();
+                const url = `${appState.supabaseUrl}/rest/v1/${appState.tableName}?select=created_at,daily_kwh&created_at=gte.${encodeURIComponent(isoStart)}&order=created_at.desc&limit=1000`;
+                const res = await fetch(url, {
+                    headers: {
+                        'apikey': appState.supabaseKey,
+                        'Accept': 'application/json'
+                    }
+                });
+                if (!res.ok) return;
+                const rows = await res.json();
+                const byDate = {};
+                rows.forEach(r => {
+                    const dt = new Date(r.created_at);
+                    // Ignora leituras da madrugada (00h-05h) onde daily_kwh ainda carrega o valor de ontem
+                    if (dt.getHours() < 6) return;
+                    const localDate = formatLocalYMD(dt);
+                    const val = parseFloat(r.daily_kwh || 0);
+                    if (!byDate[localDate] || val > byDate[localDate]) {
+                        byDate[localDate] = val;
+                    }
+                });
+                last7DaysReal = Object.keys(byDate).map(date => ({ date, kwh: byDate[date] }));
+            } catch (e) {
+                console.warn('Erro ao buscar últimos 7 dias:', e);
             }
         }
 
@@ -1450,6 +1523,10 @@
                 if (typeof json.vpv1 === 'number') {
                     localStorage.setItem('growatt_last_vpv1', String(json.vpv1));
                     updateStringHealth(json.vpv1, Math.round(json.reading.power_kw * 1000));
+                }
+                if (Array.isArray(json.growattMonthDays) && json.growattMonthDays.length > 0) {
+                    growattMonthHistory = json.growattMonthDays;
+                    localStorage.setItem('growatt_month_days', JSON.stringify(json.growattMonthDays));
                 }
                 await fetchFromSupabase();
             } catch (err) {
