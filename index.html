@@ -495,8 +495,8 @@
                                 Ciclo RGE Atual • Fechamento dia 29
                             </span>
                         </div>
-                        <h2 class="text-base sm:text-lg font-extrabold text-white mt-1.5">Sua Fatura RGE Hoje (<span id="rgeTodayDate">16/12/2026</span>)</h2>
-                        <p class="text-xs text-slate-400" id="rgeCycleDaysInfo">Dia 20 de 32 do ciclo atual (27/11 a 29/12)</p>
+                        <h2 class="text-base sm:text-lg font-extrabold text-white mt-1.5">Sua Fatura RGE Hoje (<span id="rgeTodayDate">20/12/2026</span>)</h2>
+                        <p class="text-xs text-slate-400" id="rgeCycleDaysInfo">Dia 24 de 32 do ciclo atual (27/11 a 29/12)</p>
                     </div>
                     <button onclick="toggleRgeMeterModal()" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/30 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
                         <i class="ph-bold ph-gauge text-base"></i>
@@ -532,15 +532,15 @@
                 <!-- Barra de Progresso do Ciclo e Ritmo Diário -->
                 <div class="bg-slate-950/50 rounded-2xl p-3.5 border border-white/10">
                     <div class="flex justify-between text-xs mb-1.5">
-                        <span class="text-slate-300">Progresso do Ciclo RGE (<span id="rgeCyclePct">63%</span>)</span>
+                        <span class="text-slate-300">Progresso do Ciclo RGE (<span id="rgeCyclePct">75%</span>)</span>
                         <span class="text-emerald-400 font-semibold">Economia Solar no Ciclo: <strong id="rgeSavingsToday">R$ 0,00</strong></span>
                     </div>
                     <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
-                        <div id="rgeCycleBar" class="bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500 h-full rounded-full transition-all duration-500" style="width: 63%"></div>
+                        <div id="rgeCycleBar" class="bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500 h-full rounded-full transition-all duration-500" style="width: 75%"></div>
                     </div>
                     <div class="flex justify-between text-[11px] text-slate-400 mt-2">
-                        <span>Média diária puxada: <strong id="rgeDailyAvgCons" class="text-slate-200">12,5 kWh/dia</strong></span>
-                        <span>Custo médio diário líquido: <strong id="rgeDailyAvgCost" class="text-amber-400">R$ 10,44/dia</strong></span>
+                        <span>Média diária puxada: <strong id="rgeDailyAvgCons" class="text-slate-200">13,2 kWh/dia</strong></span>
+                        <span>Custo médio diário líquido: <strong id="rgeDailyAvgCost" class="text-amber-400">R$ 11,03/dia</strong></span>
                     </div>
                 </div>
             </section>
@@ -829,13 +829,13 @@
             <form onsubmit="saveRgeMeterReading(event)" class="space-y-3.5">
                 <div>
                     <label class="block text-xs font-medium text-slate-300 mb-1">Leitura Atual no Visor RGE — Consumo (03)</label>
-                    <input type="number" id="inputRgeConsRead" placeholder="Ex: 12444" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
+                    <input type="number" id="inputRgeConsRead" placeholder="Ex: 12512" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
                     <p class="text-[10px] text-slate-400 mt-1">Número que aparece no relógio da rua para energia consumida.</p>
                 </div>
 
                 <div>
                     <label class="block text-xs font-medium text-slate-300 mb-1">Leitura Atual no Visor RGE — Injetada (103)</label>
-                    <input type="number" id="inputRgeInjRead" placeholder="Ex: 7527" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    <input type="number" id="inputRgeInjRead" placeholder="Ex: 7551" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
                     <p class="text-[10px] text-slate-400 mt-1">Número do visor 103 (energia enviada para a rede RGE).</p>
                 </div>
 
@@ -1036,9 +1036,9 @@
             const baseConsRead = 12195;
             const baseInjRead = 7431;
 
-            const savedConsRead = parseFloat(localStorage.getItem('rge_cons_read') || '12444');
-            const savedConsDateStr = localStorage.getItem('rge_cons_date') || '2026-12-16';
-            const savedInjRead = parseFloat(localStorage.getItem('rge_inj_read') || '7527');
+            const savedConsRead = parseFloat(localStorage.getItem('rge_cons_read') || '12512');
+            const savedConsDateStr = localStorage.getItem('rge_cons_date') || '2026-12-20';
+            const savedInjRead = parseFloat(localStorage.getItem('rge_inj_read') || '7551');
 
             const latestGrowatt = cachedRows[0] || {};
             const growattMonthlyKwh = parseFloat(latestGrowatt.monthly_kwh || 113.8);
@@ -1097,8 +1097,8 @@
             const modal = document.getElementById('rgeMeterModal');
             modal.classList.toggle('hidden');
             modal.classList.toggle('flex');
-            const c = localStorage.getItem('rge_cons_read') || '12444';
-            const i = localStorage.getItem('rge_inj_read') || '7527';
+            const c = localStorage.getItem('rge_cons_read') || '12512';
+            const i = localStorage.getItem('rge_inj_read') || '7551';
             document.getElementById('inputRgeConsRead').value = c;
             document.getElementById('inputRgeInjRead').value = i;
         }
