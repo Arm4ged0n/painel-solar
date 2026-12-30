@@ -492,11 +492,11 @@
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                                Ciclo RGE Atual • Fechamento dia 29
+                                Ciclo RGE Atual • Fechamento dia 26/01
                             </span>
                         </div>
-                        <h2 class="text-base sm:text-lg font-extrabold text-white mt-1.5">Sua Fatura RGE Hoje (<span id="rgeTodayDate">20/12/2026</span>)</h2>
-                        <p class="text-xs text-slate-400" id="rgeCycleDaysInfo">Dia 24 de 32 do ciclo atual (27/11 a 29/12)</p>
+                        <h2 class="text-base sm:text-lg font-extrabold text-white mt-1.5">Sua Fatura RGE Hoje (<span id="rgeTodayDate">30/12/2026</span>)</h2>
+                        <p class="text-xs text-slate-400" id="rgeCycleDaysInfo">Dia 1 de 28 do ciclo atual (30/12 a 26/01)</p>
                     </div>
                     <button onclick="toggleRgeMeterModal()" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/30 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
                         <i class="ph-bold ph-gauge text-base"></i>
@@ -519,8 +519,8 @@
 
                     <div class="bg-slate-950/70 rounded-2xl p-4 border border-amber-500/30">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-semibold text-slate-400">Previsão Fechamento (29/12)</span>
-                            <span class="text-[11px] font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-lg" id="rgeProjectedNetKwh">~186 kWh</span>
+                            <span class="text-xs font-semibold text-slate-400">Previsão Fechamento (26/01)</span>
+                            <span class="text-[11px] font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-lg" id="rgeProjectedNetKwh">~234 kWh</span>
                         </div>
                         <p id="rgeBillProjected" class="text-3xl sm:text-4xl font-extrabold text-amber-400 mt-2">R$ 0,00</p>
                         <p class="text-[11px] text-slate-400 mt-1.5">
@@ -532,15 +532,15 @@
                 <!-- Barra de Progresso do Ciclo e Ritmo Diário -->
                 <div class="bg-slate-950/50 rounded-2xl p-3.5 border border-white/10">
                     <div class="flex justify-between text-xs mb-1.5">
-                        <span class="text-slate-300">Progresso do Ciclo RGE (<span id="rgeCyclePct">75%</span>)</span>
+                        <span class="text-slate-300">Progresso do Ciclo RGE (<span id="rgeCyclePct">4%</span>)</span>
                         <span class="text-emerald-400 font-semibold">Economia Solar no Ciclo: <strong id="rgeSavingsToday">R$ 0,00</strong></span>
                     </div>
                     <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
-                        <div id="rgeCycleBar" class="bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500 h-full rounded-full transition-all duration-500" style="width: 75%"></div>
+                        <div id="rgeCycleBar" class="bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500 h-full rounded-full transition-all duration-500" style="width: 4%"></div>
                     </div>
                     <div class="flex justify-between text-[11px] text-slate-400 mt-2">
-                        <span>Média diária puxada: <strong id="rgeDailyAvgCons" class="text-slate-200">13,2 kWh/dia</strong></span>
-                        <span>Custo médio diário líquido: <strong id="rgeDailyAvgCost" class="text-amber-400">R$ 11,03/dia</strong></span>
+                        <span>Média diária puxada: <strong id="rgeDailyAvgCons" class="text-slate-200">13,1 kWh/dia</strong></span>
+                        <span>Custo médio diário líquido: <strong id="rgeDailyAvgCost" class="text-amber-400">R$ 11,05/dia</strong></span>
                     </div>
                 </div>
             </section>
@@ -555,12 +555,12 @@
                         </span>
                     </div>
                     <div class="flex items-baseline justify-between mt-2">
-                        <p class="text-3xl font-extrabold text-white">R$ 255,79</p>
+                        <p class="text-3xl font-extrabold text-white">R$ 364,53</p>
                         <span class="text-[11px] font-bold text-rose-300 bg-rose-500/15 px-2.5 py-1 rounded-lg border border-rose-500/30 flex items-center gap-1">
                             <i class="ph-bold ph-eye"></i> Detalhes
                         </span>
                     </div>
-                    <p class="text-[11px] text-slate-400 mt-1.5">Nov/26: 336 kWh rede - 150 kWh injetados</p>
+                    <p class="text-[11px] text-slate-400 mt-1.5">Dez/26: 432 kWh rede - 157 kWh injetados</p>
                 </div>
 
                 <div class="glass-card rounded-3xl p-5 border-l-4 border-l-emerald-500">
@@ -571,7 +571,7 @@
                         </span>
                     </div>
                     <p class="text-3xl font-extrabold text-emerald-400 mt-2">R$ 354,21</p>
-                    <p class="text-[11px] text-slate-400 mt-1.5">Sem placas sua conta seria <strong class="text-slate-200">R$ 610,00</strong></p>
+                    <p class="text-[11px] text-slate-400 mt-1.5">Sem placas sua conta seria <strong class="text-slate-200">R$ 718,74</strong></p>
                 </div>
 
                 <div class="glass-card rounded-3xl p-5 border-l-4 border-l-amber-500">
@@ -594,7 +594,7 @@
                             <i class="ph-fill ph-chart-bar text-sky-400"></i>
                             <span>Histórico Real da Sua Fatura RGE (13 Meses)</span>
                         </h2>
-                        <p class="text-xs text-slate-400 mt-0.5">Média anterior: <strong class="text-slate-200">277 kWh/mês</strong> • Nov/26 com uso completo: <strong class="text-rose-400">336 kWh</strong></p>
+                        <p class="text-xs text-slate-400 mt-0.5">Média anterior: <strong class="text-slate-200">289 kWh/mês</strong> • Dez/26 com uso completo: <strong class="text-rose-400">432 kWh</strong></p>
                     </div>
                     <span class="px-3 py-1 rounded-xl text-[11px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/20">
                         Consumo Mensal Puxado (kWh)
@@ -671,7 +671,7 @@
                             </div>
                             <div class="flex justify-between py-2">
                                 <span class="text-slate-300 font-semibold">Nova Fatura Média Estimada:</span>
-                                <strong id="simNewBill" class="text-lg font-extrabold text-amber-400">R$ 199,79</strong>
+                                <strong id="simNewBill" class="text-lg font-extrabold text-amber-400">R$ 308,53</strong>
                             </div>
                         </div>
                     </div>
@@ -691,16 +691,16 @@
                     </div>
                     <div class="grid grid-cols-3 gap-2 text-center pt-3 border-t border-slate-800/80 text-xs">
                         <div class="bg-slate-950/60 p-2.5 rounded-xl">
-                            <p class="text-[10px] text-slate-400">Média Hoje (5 placas)</p>
-                            <p class="font-bold text-rose-400">R$ 255,79</p>
+                            <p class="text-[10px] text-slate-400">Última (5 placas)</p>
+                            <p class="font-bold text-rose-400">R$ 364,53</p>
                         </div>
                         <div class="bg-slate-950/60 p-2.5 rounded-xl border border-amber-500/30">
-                            <p class="text-[10px] text-slate-400">Média c/ +1 Placa</p>
-                            <p id="simFooterBill" class="font-bold text-amber-400">R$ 199,79</p>
+                            <p class="text-[10px] text-slate-400">Com +1 Placa</p>
+                            <p id="simFooterBill" class="font-bold text-amber-400">R$ 308,53</p>
                         </div>
                         <div class="bg-slate-950/60 p-2.5 rounded-xl border border-emerald-500/30">
                             <p class="text-[10px] text-slate-400">Média Anual (c/ Meia-Estação)</p>
-                            <p id="simFooterIdealBill" class="font-bold text-emerald-400">R$ 145,00</p>
+                            <p id="simFooterIdealBill" class="font-bold text-emerald-400">R$ 199,79</p>
                         </div>
                     </div>
                 </section>
@@ -818,7 +818,7 @@
                     <i class="ph-fill ph-gauge text-2xl text-sky-400"></i>
                     <div>
                         <h3 class="text-base font-bold text-white">Calibrar Medidor RGE</h3>
-                        <p class="text-[11px] text-slate-400">Leitura base da fatura (26/11): Cons. 12.195 | Inj. 7.431</p>
+                        <p class="text-[11px] text-slate-400">Leitura base da fatura (29/12): Cons. 12.627 | Inj. 7.588</p>
                     </div>
                 </div>
                 <button onclick="toggleRgeMeterModal()" class="text-slate-400 hover:text-white p-1">
@@ -829,13 +829,13 @@
             <form onsubmit="saveRgeMeterReading(event)" class="space-y-3.5">
                 <div>
                     <label class="block text-xs font-medium text-slate-300 mb-1">Leitura Atual no Visor RGE — Consumo (03)</label>
-                    <input type="number" id="inputRgeConsRead" placeholder="Ex: 12512" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
+                    <input type="number" id="inputRgeConsRead" placeholder="Ex: 12627" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
                     <p class="text-[10px] text-slate-400 mt-1">Número que aparece no relógio da rua para energia consumida.</p>
                 </div>
 
                 <div>
                     <label class="block text-xs font-medium text-slate-300 mb-1">Leitura Atual no Visor RGE — Injetada (103)</label>
-                    <input type="number" id="inputRgeInjRead" placeholder="Ex: 7551" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    <input type="number" id="inputRgeInjRead" placeholder="Ex: 7588" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
                     <p class="text-[10px] text-slate-400 mt-1">Número do visor 103 (energia enviada para a rede RGE).</p>
                 </div>
 
@@ -847,7 +847,7 @@
         </div>
     </div>
 
-    <!-- Modal Detalhado da Última Fatura RGE (NOV/2026) -->
+    <!-- Modal Detalhado da Última Fatura RGE (DEZ/2026) -->
     <div id="lastInvoiceModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
         <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -856,8 +856,8 @@
                         <i class="ph-fill ph-receipt text-xl"></i>
                     </div>
                     <div>
-                        <h3 class="text-base font-bold text-white">Fatura RGE Sul — NOV/2026</h3>
-                        <p class="text-[11px] text-slate-400">UC: 1.229.965.001-43 • Vencimento: 09/12/2026</p>
+                        <h3 class="text-base font-bold text-white">Fatura RGE Sul — DEZ/2026</h3>
+                        <p class="text-[11px] text-slate-400">UC: 1.229.965.001-43 • Vencimento: 12/01/2027</p>
                     </div>
                 </div>
                 <button onclick="toggleLastInvoiceModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800">
@@ -867,12 +867,12 @@
 
             <div class="grid grid-cols-3 gap-2.5 text-center bg-slate-950/70 p-3.5 rounded-2xl border border-slate-800">
                 <div>
-                    <p class="text-[10px] text-slate-400 uppercase">Total Pago</p>
-                    <p class="text-base sm:text-lg font-extrabold text-rose-400">R$ 255,79</p>
+                    <p class="text-[10px] text-slate-400 uppercase">Total Fatura</p>
+                    <p class="text-base sm:text-lg font-extrabold text-rose-400">R$ 364,53</p>
                 </div>
                 <div class="border-x border-slate-800">
-                    <p class="text-[10px] text-slate-400 uppercase">Leitura</p>
-                    <p class="text-xs font-bold text-white mt-1">27/10 a 26/11</p>
+                    <p class="text-[10px] text-slate-400 uppercase">Leitura (33 dias)</p>
+                    <p class="text-xs font-bold text-white mt-1">26/11 a 29/12</p>
                 </div>
                 <div>
                     <p class="text-[10px] text-slate-400 uppercase">Créditos</p>
@@ -891,15 +891,15 @@
                     </div>
                     <div class="grid grid-cols-4 px-3 py-2 border-t border-slate-800/80">
                         <span class="text-slate-300 font-medium">Consumida</span>
-                        <span class="text-right text-slate-400">11.859</span>
-                        <span class="text-right text-slate-200">12.195</span>
-                        <span class="text-right font-bold text-rose-400">336 kWh</span>
+                        <span class="text-right text-slate-400">12.195</span>
+                        <span class="text-right text-slate-200">12.627</span>
+                        <span class="text-right font-bold text-rose-400">432 kWh</span>
                     </div>
                     <div class="grid grid-cols-4 px-3 py-2 border-t border-slate-800/80">
                         <span class="text-slate-300 font-medium">Injetada</span>
-                        <span class="text-right text-slate-400">7.281</span>
-                        <span class="text-right text-slate-200">7.431</span>
-                        <span class="text-right font-bold text-emerald-400">150 kWh</span>
+                        <span class="text-right text-slate-400">7.431</span>
+                        <span class="text-right text-slate-200">7.588</span>
+                        <span class="text-right font-bold text-emerald-400">157 kWh</span>
                     </div>
                 </div>
             </div>
@@ -907,20 +907,20 @@
             <div class="space-y-1.5 text-xs bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800">
                 <p class="font-bold text-slate-300 mb-2">Composição Financeira da Conta</p>
                 <div class="flex justify-between text-slate-300">
-                    <span>Consumo Uso Sistema (TUSD 336 kWh)</span>
-                    <span>R$ 254,48</span>
+                    <span>Consumo Uso Sistema (TUSD 432 kWh)</span>
+                    <span>R$ 326,86</span>
                 </div>
                 <div class="flex justify-between text-slate-300">
-                    <span>Consumo Energia (TE 336 kWh)</span>
-                    <span>R$ 153,99</span>
+                    <span>Consumo Energia (TE 432 kWh)</span>
+                    <span>R$ 197,78</span>
                 </div>
                 <div class="flex justify-between text-emerald-400">
-                    <span>Energia Injetada TUSD (150 kWh)</span>
-                    <span>- R$ 94,29</span>
+                    <span>Energia Injetada TUSD (157 kWh)</span>
+                    <span>- R$ 98,59</span>
                 </div>
                 <div class="flex justify-between text-emerald-400">
-                    <span>Energia Injetada TE (150 kWh)</span>
-                    <span>- R$ 68,75</span>
+                    <span>Energia Injetada TE (157 kWh)</span>
+                    <span>- R$ 71,88</span>
                 </div>
                 <div class="flex justify-between text-slate-300">
                     <span>Iluminação Pública (CIP-IP)</span>
@@ -928,7 +928,7 @@
                 </div>
                 <div class="flex justify-between font-extrabold text-white pt-2 border-t border-slate-800 text-sm">
                     <span>Total Consolidado</span>
-                    <span class="text-rose-400">R$ 255,79</span>
+                    <span class="text-rose-400">R$ 364,53</span>
                 </div>
             </div>
 
@@ -1020,28 +1020,28 @@
         }
 
         function updateRealtimeRgeBill() {
-            const cycleStart = new Date(2026, 10, 27);
-            const cycleEnd = new Date(2026, 11, 29);
+            const cycleStart = new Date(2026, 11, 30);
+            const cycleEnd = new Date(2027, 0, 26);
             const now = new Date();
-            const totalCycleDays = 32;
+            const totalCycleDays = 28;
             const elapsedMs = Math.max(86400000, Math.min(cycleEnd - cycleStart, now - cycleStart));
             const elapsedDays = Math.max(1, Math.min(totalCycleDays, Math.round(elapsedMs / 86400000)));
             const cyclePct = Math.round((elapsedDays / totalCycleDays) * 100);
 
             document.getElementById('rgeTodayDate').textContent = now.toLocaleDateString('pt-BR');
-            document.getElementById('rgeCycleDaysInfo').textContent = `Dia ${elapsedDays} de ${totalCycleDays} do ciclo atual (27/11 a 29/12)`;
+            document.getElementById('rgeCycleDaysInfo').textContent = `Dia ${elapsedDays} de ${totalCycleDays} do ciclo atual (30/12 a 26/01)`;
             document.getElementById('rgeCyclePct').textContent = `${cyclePct}%`;
             document.getElementById('rgeCycleBar').style.width = `${cyclePct}%`;
 
-            const baseConsRead = 12195;
-            const baseInjRead = 7431;
+            const baseConsRead = 12627;
+            const baseInjRead = 7588;
 
-            const savedConsRead = parseFloat(localStorage.getItem('rge_cons_read') || '12512');
-            const savedConsDateStr = localStorage.getItem('rge_cons_date') || '2026-12-20';
-            const savedInjRead = parseFloat(localStorage.getItem('rge_inj_read') || '7551');
+            const savedConsRead = parseFloat(localStorage.getItem('rge_cons_read') || '12627');
+            const savedConsDateStr = localStorage.getItem('rge_cons_date') || '2026-12-29';
+            const savedInjRead = parseFloat(localStorage.getItem('rge_inj_read') || '7588');
 
             const latestGrowatt = cachedRows[0] || {};
-            const growattMonthlyKwh = parseFloat(latestGrowatt.monthly_kwh || 113.8);
+            const growattMonthlyKwh = parseFloat(latestGrowatt.monthly_kwh || 164.6);
 
             let consumedSoFar = 0;
             if (savedConsRead > baseConsRead) {
@@ -1052,18 +1052,23 @@
                 const dailyRate = baseDelta / daysUntilRead;
                 consumedSoFar = Math.round(baseDelta + (daysSinceRead * dailyRate));
             } else {
-                consumedSoFar = Math.round((336 / 30) * elapsedDays);
+                consumedSoFar = Math.round((432 / 33) * elapsedDays);
             }
 
-            const novTailSolarKwh = 38.0;
-            const totalCycleSolarKwh = novTailSolarKwh + growattMonthlyKwh;
+            let injectedSoFar = 0;
+            if (savedInjRead > baseInjRead) {
+                const readDate = new Date(savedConsDateStr + 'T12:00:00');
+                const daysSinceRead = Math.max(0, Math.floor((now - readDate) / 86400000));
+                const daysUntilRead = Math.max(1, elapsedDays - daysSinceRead);
+                const baseInjDelta = savedInjRead - baseInjRead;
+                const dailyInjRate = baseInjDelta / daysUntilRead;
+                injectedSoFar = Math.round(baseInjDelta + (daysSinceRead * dailyInjRate));
+            } else {
+                injectedSoFar = Math.round((157 / 33) * elapsedDays);
+            }
 
-            const injectedSoFar = savedInjRead > baseInjRead
-                ? (savedInjRead - baseInjRead)
-                : Math.round(totalCycleSolarKwh * 0.56);
-
-            const tariffConsFull = 1.2156;
-            const tariffInjCredit = 1.0869;
+            const tariffConsFull = 1.2144;
+            const tariffInjCredit = 1.0858;
             const cipPublicLighting = 10.36;
 
             const grossCostToday = consumedSoFar * tariffConsFull;
@@ -1086,6 +1091,7 @@
             document.getElementById('rgeProjectedNetKwh').textContent = `~${projNetKwh} kWh líquidos`;
             document.getElementById('rgeBillProjected').textContent = `R$ ${billProjected.toFixed(2).replace('.', ',')}`;
 
+            const totalCycleSolarKwh = (growattMonthlyKwh / 30) * elapsedDays;
             const directSelfUsedKwh = Math.max(0, totalCycleSolarKwh - injectedSoFar);
             const savingsSoFar = (injectedSoFar * tariffInjCredit) + (directSelfUsedKwh * tariffConsFull);
             document.getElementById('rgeSavingsToday').textContent = `R$ ${Math.max(0, savingsSoFar).toFixed(2).replace('.', ',')}`;
@@ -1097,8 +1103,8 @@
             const modal = document.getElementById('rgeMeterModal');
             modal.classList.toggle('hidden');
             modal.classList.toggle('flex');
-            const c = localStorage.getItem('rge_cons_read') || '12512';
-            const i = localStorage.getItem('rge_inj_read') || '7551';
+            const c = localStorage.getItem('rge_cons_read') || '12627';
+            const i = localStorage.getItem('rge_inj_read') || '7588';
             document.getElementById('inputRgeConsRead').value = c;
             document.getElementById('inputRgeInjRead').value = i;
         }
@@ -1143,13 +1149,13 @@
                 rgeHistoryChart = new Chart(rCtx, {
                     type: 'bar',
                     data: {
-                        labels: ['Nov/25', 'Dez/25', 'Jan/26', 'Fev/26', 'Mar/26', 'Abr/26', 'Mai/26', 'Jun/26', 'Jul/26', 'Ago/26', 'Set/26', 'Out/26', 'Nov/26'],
+                        labels: ['Dez/25', 'Jan/26', 'Fev/26', 'Mar/26', 'Abr/26', 'Mai/26', 'Jun/26', 'Jul/26', 'Ago/26', 'Set/26', 'Out/26', 'Nov/26', 'Dez/26'],
                         datasets: [{
                             label: 'Consumo Puxado da RGE (kWh)',
-                            data: [219, 355, 296, 275, 321, 295, 273, 246, 317, 249, 268, 281, 336],
+                            data: [355, 296, 275, 321, 295, 273, 246, 317, 249, 268, 281, 336, 432],
                             backgroundColor: [
-                                '#38bdf8', '#f59e0b', '#38bdf8', '#38bdf8', '#38bdf8', '#38bdf8',
-                                '#38bdf8', '#38bdf8', '#38bdf8', '#38bdf8', '#38bdf8', '#f59e0b', '#f43f5e'
+                                '#f59e0b', '#38bdf8', '#38bdf8', '#38bdf8', '#38bdf8', '#38bdf8',
+                                '#38bdf8', '#38bdf8', '#38bdf8', '#38bdf8', '#f59e0b', '#f59e0b', '#f43f5e'
                             ],
                             borderRadius: 6
                         }]
@@ -1220,10 +1226,10 @@
                 panelComparisonChart = new Chart(pCtx, {
                     type: 'bar',
                     data: {
-                        labels: ['Sem Solar', 'Hoje (5 Placas)', 'Com +1 Placa (6)', 'Média Anual (6 Placas)'],
+                        labels: ['Sem Solar', 'Última (5 Placas)', 'Com +1 Placa (6)', 'Média Anual (6 Placas)'],
                         datasets: [{
                             label: 'Média Mensal RGE (R$)',
-                            data: [610.00, 255.79, 199.79, 145.00],
+                            data: [718.74, 364.53, 308.53, 199.79],
                             backgroundColor: ['#64748b', '#f43f5e', '#f59e0b', '#10b981'],
                             borderRadius: 10
                         }]
@@ -1288,12 +1294,12 @@
             const totalPanels = watts === 0 ? 5 : 6;
             const extraKwh = watts === 0 ? 0 : (watts === 450 ? 50 : 61);
             const extraSavings = extraKwh * 1.12;
-            const currentBill = 255.79;
+            const currentBill = 364.53;
             const newBill = currentBill - extraSavings;
-            const annualAvgBill = watts === 0 ? 195.00 : (watts === 450 ? 145.00 : 134.00);
+            const annualAvgBill = watts === 0 ? 255.79 : (watts === 450 ? 199.79 : 187.47);
             const moduleCost = watts === 450 ? 1200 : (watts === 550 ? 1350 : 0);
             const paybackMonths = extraSavings > 0 ? Math.round(moduleCost / extraSavings) : 0;
-            const creditGapKwh = Math.max(0, 186 - extraKwh);
+            const creditGapKwh = Math.max(0, 275 - extraKwh);
 
             document.getElementById('simTotalKwp').textContent = `${totalKwp.replace('.', ',')} kWp (${totalPanels} placas)`;
             document.getElementById('simExtraKwh').textContent = `+${extraKwh} kWh/mês`;
@@ -1306,11 +1312,11 @@
 
             const note = document.getElementById('simTechnicalNote');
             if (watts === 0) {
-                note.innerHTML = `<strong>Média Hoje (5 placas):</strong> Mantendo o uso completo da sua casa (4 pessoas + 2 ares + secadora + chuveiro), sua fatura média no verão fica em torno de <strong>R$ 255,79/mês</strong> (e ~R$ 195/mês na média anual).`;
+                note.innerHTML = `<strong>Última Fatura (5 placas):</strong> Mantendo o uso completo da sua casa (4 pessoas + 2 ares + secadora + chuveiro), sua fatura de Dez/26 fechou em <strong>R$ 364,53</strong> (432 kWh rede − 157 kWh injetados).`;
             } else if (watts === 450) {
-                note.innerHTML = `<strong>Payback em ~21 meses!</strong> Mantendo exatamente o seu uso atual da casa, +1 placa de 450W abate <strong>R$ 56,00/mês</strong> todo mês (baixando a média para <strong>R$ 199,79</strong> no verão e <strong>R$ 145,00</strong> na média anual).`;
+                note.innerHTML = `<strong>Payback em ~21 meses!</strong> Mantendo exatamente o seu uso atual da casa, +1 placa de 450W abate <strong>R$ 56,00/mês</strong> todo mês (baixando de <strong>R$ 364,53</strong> para <strong>R$ 308,53</strong> no verão).`;
             } else {
-                note.innerHTML = `<strong>Máximo na Vaga!</strong> Uma placa de 550W abate <strong>R$ 68,32/mês</strong> mantendo todo o conforto da família — sua média cai para <strong>R$ 187,47</strong> no verão e <strong>R$ 134,00</strong> na média do ano!`;
+                note.innerHTML = `<strong>Máximo na Vaga!</strong> Uma placa de 550W abate <strong>R$ 68,32/mês</strong> mantendo todo o conforto da família — baixando de <strong>R$ 364,53</strong> para <strong>R$ 296,21</strong> no verão!`;
             }
 
             if (panelComparisonChart) {
@@ -1357,7 +1363,7 @@
             const monthlyConsSummer = 520;
             const balance = monthlyGenKwh - monthlyConsSummer;
 
-            const tariffConsFull = 1.2156;
+            const tariffConsFull = 1.2144;
             const cip = 10.36;
             const minBill = (30 * tariffConsFull) + cip;
             const estimatedBill = balance >= 0 ? minBill : Math.max(minBill, Math.abs(balance) * tariffConsFull + cip);
@@ -1484,8 +1490,8 @@
         function updateChartForTab() {
             const latest = cachedRows[0] || {};
             const dailyKwh = parseFloat(latest.daily_kwh || 0);
-            const monthlyKwh = parseFloat(latest.monthly_kwh || 113.8);
-            const totalKwh = parseFloat(latest.total_kwh || 10964.3);
+            const monthlyKwh = parseFloat(latest.monthly_kwh || 164.6);
+            const totalKwh = parseFloat(latest.total_kwh || 11015.1);
 
             solarChart.data.datasets = [solarChart.data.datasets[0]];
 
